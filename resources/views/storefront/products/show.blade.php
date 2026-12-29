@@ -1,0 +1,85 @@
+@extends('layouts.storefront')
+
+@section('title', $product->name.' — Shop')
+
+@section('content')
+<header class="shop-header-wrap">
+    <div class="shop-header">
+        <x-storefront.logo class="shop-header__logo" />
+        <nav class="shop-nav" aria-label="Main navigation">
+            <a class="shop-nav__item" href="{{ route('home') }}"><span>Home</span></a>
+            <a class="shop-nav__item is-active" href="{{ route('products.index') }}" aria-current="page"><span>Products</span></a>
+            <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>Deals</span></a>
+            @auth
+                <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>My stores</span></a>
+            @else
+                <a class="shop-nav__item" href="{{ route('login') }}"><span>Sign in</span></a>
+            @endauth
+        </nav>
+    </div>
+</header>
+
+<main id="main-content" class="shop-main">
+    <div class="shop-container">
+        <p class="mt-6 text-sm text-slate-500">
+            <a href="{{ route('products.index') }}" class="font-medium transition hover:text-slate-900">Products</a>
+            <span aria-hidden="true"> / </span>
+            <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="font-medium transition hover:text-slate-900">{{ $product->category->name }}</a>
+        </p>
+
+        <section class="mt-6 grid gap-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2 md:p-8" aria-labelledby="product-title">
+            <div>
+                @if ($product->imageUrl())
+                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="aspect-square w-full rounded-2xl object-cover">
+                @else
+                    <span class="flex aspect-square w-full items-center justify-center rounded-2xl bg-slate-100 text-sm font-semibold text-slate-400">No image</span>
+                @endif
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold text-orange-600">{{ $product->category->name }}</p>
+                <h1 id="product-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $product->name }}</h1>
+                <p class="mt-2 text-sm text-slate-500">
+                    Sold by
+                    <a href="{{ route('products.index', ['vendor' => $product->vendor->slug]) }}" class="font-semibold text-slate-800 transition hover:text-orange-600">{{ $product->vendor->name }}</a>
+                    @if ($product->sku)
+                        · SKU {{ $product->sku }}
+                    @endif
+                </p>
+
+                <p class="mt-6 flex items-baseline gap-3">
+                    <span class="text-3xl font-bold text-slate-950">{{ $product->formattedPrice() }}</span>
+                    @if ($product->formattedCompareAtPrice())
+                        <del class="text-lg text-slate-400">{{ $product->formattedCompareAtPrice() }}</del>
+                        <span class="rounded-full bg-red-50 px-2.5 py-1 text-sm font-semibold text-red-700">-{{ $product->discountPercentage() }}%</span>
+                    @endif
+                </p>
+
+                <p class="mt-3 text-sm font-medium {{ $product->isInStock() ? 'text-emerald-700' : 'text-red-700' }}">
+                    {{ $product->isInStock() ? 'In stock' : 'Out of stock' }}
+                </p>
+
+                @if ($product->description)
+                    <p class="mt-6 leading-7 text-slate-600">{{ $product->description }}</p>
+                @endif
+
+                <button type="button" disabled title="Cart is not available yet"
+                    class="mt-8 inline-flex items-center justify-center rounded-xl bg-orange-500 px-6 py-3 text-sm font-semibold text-white opacity-60">
+                    Add to cart
+                </button>
+            </div>
+        </section>
+
+        @if ($relatedProducts->isNotEmpty())
+            <section class="shop-section" aria-labelledby="related-title">
+                <x-storefront.section-heading title="You may also like" id="related-title" :href="route('products.index', ['category' => $product->category->slug])" />
+                <div class="shop-product-grid shop-product-grid--four">
+                    @foreach ($relatedProducts as $relatedProduct)
+                        <x-storefront.product-card :product="$relatedProduct" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
+</main>
+@endsection

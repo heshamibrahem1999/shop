@@ -12,23 +12,22 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" fill="currentColor"/></svg>
                 <span>Home</span>
             </a>
-            <a class="shop-nav__item" href="#categories">
+            <a class="shop-nav__item" href="{{ route('products.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/></svg>
                 <span>Categories</span>
             </a>
-            <a class="shop-nav__item" href="#flash-deals">
+            <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z" fill="currentColor"/></svg>
                 <span>Deals</span>
             </a>
-            <span class="shop-nav__item shop-nav__item--disabled" aria-disabled="true" title="Cart page will be connected in the commerce phase">
+            <span class="shop-nav__item shop-nav__item--disabled" aria-disabled="true" title="Cart is not available yet">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg>
                 <span>Cart</span>
-                <span class="shop-nav__badge" aria-label="3 sample cart items">3</span>
             </span>
-            <span class="shop-nav__item shop-nav__item--disabled" aria-disabled="true" title="Account page will be connected in the account phase">
+            <a class="shop-nav__item" href="{{ auth()->check() ? route('vendor.index') : route('login') }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span>Profile</span>
-            </span>
+            </a>
         </nav>
 
         <div class="shop-header__actions" x-data="shopTheme()" x-init="init()">
@@ -49,7 +48,7 @@
                 <h2 id="categories-title">Discover products across all your favorite categories</h2>
             </div>
             <div class="shop-categories-grid">
-                @foreach ($homepage['categories'] as $category)
+                @foreach ($categories as $category)
                     <x-storefront.category-card :category="$category" />
                 @endforeach
             </div>
@@ -58,14 +57,10 @@
         <section id="flash-deals" class="shop-flash-deals" aria-labelledby="flash-deals-title">
             <div class="shop-flash-deals__header">
                 <h2 id="flash-deals-title">Flash deals <span aria-hidden="true">⚡</span></h2>
-                <div class="shop-flash-deals__timer" x-data="shopFlashCountdown({{ (int) $homepage['flashDealPreviewSeconds'] }})" x-init="init()" aria-label="Preview countdown for flash deals">
-                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.8V10l2.8 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    <span>Ends in</span>
-                    <strong x-text="formatted"></strong>
-                </div>
+                <a class="shop-section-heading__link" href="{{ route('products.index', ['deals' => 1]) }}">See all deals <span aria-hidden="true">→</span></a>
             </div>
             <div class="shop-flash-deals__products">
-                @foreach ($homepage['flashDeals'] as $product)
+                @foreach ($flashDeals as $product)
                     <x-storefront.product-card :product="$product" variant="deal" />
                 @endforeach
             </div>
@@ -73,36 +68,36 @@
         </section>
 
         <section id="best-sellers" class="shop-section" aria-labelledby="best-sellers-title">
-            <x-storefront.section-heading title="Best Sellers" id="best-sellers-title" href="#best-sellers" />
+            <x-storefront.section-heading title="Trending Products" id="best-sellers-title" :href="route('products.index')" />
             <div class="shop-product-grid shop-product-grid--four">
-                @foreach ($homepage['bestSellers'] as $product)
+                @foreach ($trendingProducts as $product)
                     <x-storefront.product-card :product="$product" />
                 @endforeach
             </div>
         </section>
 
         <section id="new-arrivals" class="shop-section" aria-labelledby="new-arrivals-title">
-            <x-storefront.section-heading title="New Arrivals" id="new-arrivals-title" href="#new-arrivals" />
+            <x-storefront.section-heading title="New Arrivals" id="new-arrivals-title" :href="route('products.index')" />
             <div class="shop-product-grid shop-product-grid--four">
-                @foreach ($homepage['newArrivals'] as $product)
+                @foreach ($newArrivals as $product)
                     <x-storefront.product-card :product="$product" />
                 @endforeach
             </div>
         </section>
 
         <section id="products" class="shop-section" aria-labelledby="featured-title">
-            <x-storefront.section-heading title="Featured Products" id="featured-title" href="#products" />
+            <x-storefront.section-heading title="Featured Products" id="featured-title" :href="route('products.index')" />
             <div class="shop-product-grid shop-product-grid--three">
-                @foreach ($homepage['featuredProducts'] as $product)
+                @foreach ($featuredProducts as $product)
                     <x-storefront.product-card :product="$product" variant="featured" />
                 @endforeach
             </div>
         </section>
 
         <section id="vendors" class="shop-section" aria-labelledby="vendors-title">
-            <x-storefront.section-heading title="Top Vendors" id="vendors-title" href="#vendors" />
+            <x-storefront.section-heading title="Top Vendors" id="vendors-title" :href="route('products.index')" />
             <div class="shop-vendors-grid">
-                @foreach ($homepage['vendors'] as $vendor)
+                @foreach ($vendors as $vendor)
                     <x-storefront.vendor-card :vendor="$vendor" />
                 @endforeach
             </div>
@@ -113,7 +108,7 @@
                 <span class="shop-offer-banner__eyebrow">Shop smarter</span>
                 <h2>Special Offers</h2>
                 <p>Up to 50% OFF on selected items</p>
-                <a class="shop-button shop-button--white" href="#products">Shop Now <span aria-hidden="true">→</span></a>
+                <a class="shop-button shop-button--white" href="{{ route('products.index', ['deals' => 1]) }}">Shop Now <span aria-hidden="true">→</span></a>
             </div>
             <img src="{{ asset('assets/images/catalog/special-offer-visual.webp') }}" alt="Headphones, Shop shopping bag and a gift box" loading="lazy" decoding="async">
         </section>

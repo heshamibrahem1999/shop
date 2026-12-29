@@ -113,12 +113,16 @@
 
     <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-slate-950">Marketplace tools</h2>
-        <p class="mt-1 text-sm text-slate-500">These modules will become available as the Shop marketplace is implemented.</p>
+        <p class="mt-1 text-sm text-slate-500">Tools for running your store on Shop.</p>
 
         <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <a href="{{ route('vendor.products.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+                <p class="font-semibold text-slate-800">Products</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Add and manage the products in your catalog.</p>
+                <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->products_count }} {{ Str::plural('product', $vendor->products_count) }}</span>
+            </a>
             @foreach ([
-                ['Products', 'Catalog management is planned for the next milestone.'],
-                ['Inventory', 'Warehouse and stock management will follow the catalog.'],
+                ['Inventory', 'Stock quantities are set on each product.'],
                 ['Orders', 'Seller order processing will be introduced with checkout.'],
                 ['Team settings', 'Invitations and role management are a separate upcoming module.'],
             ] as $tool)

@@ -39,6 +39,7 @@ final class Dashboard extends Component
             ->withCount([
                 'memberships as active_members_count' => fn (Builder $query) => $query
                     ->where('status', $activeStatus),
+                'products',
             ])
             ->findOrFail($this->vendor->getKey());
 

@@ -2,16 +2,23 @@
 
 namespace App\Domain\Sellers\Models;
 
+use App\Domain\Catalog\Models\Product;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Models\User;
 use App\Support\Models\HasPublicId;
+use Database\Factories\VendorFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property VendorStatus $status
+ * @property string|null $default_currency
+ */
 #[Fillable([
     'name',
     'slug',
@@ -25,7 +32,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Vendor extends Model
 {
-    use HasPublicId;
+    /** @use HasFactory<VendorFactory> */
+    use HasFactory, HasPublicId;
+
+    protected static function newFactory(): VendorFactory
+    {
+        return VendorFactory::new();
+    }
 
     protected function casts(): array
     {
@@ -33,6 +46,11 @@ class Vendor extends Model
             'status' => VendorStatus::class,
             'settings' => 'array',
         ];
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
     }
 
     public function createdBy(): BelongsTo

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Policies\ProductPolicy;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Policies\VendorPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -17,5 +19,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Vendor::class, VendorPolicy::class);
+        Gate::policy(Product::class, ProductPolicy::class);
     }
 }

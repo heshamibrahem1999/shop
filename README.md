@@ -1,9 +1,9 @@
 # Shop
 
 A multi-vendor marketplace built with Laravel and Livewire. Vendors can
-register, manage their storefront presence, and access a vendor dashboard,
-while shoppers browse a storefront homepage with categories, flash deals,
-best sellers, new arrivals, featured products, and top vendors.
+register, manage their storefront presence and product catalog, and access a
+vendor dashboard, while shoppers browse categories, flash deals, trending
+products, new arrivals, featured products, and top vendors.
 
 ## Stack
 
@@ -19,7 +19,7 @@ best sellers, new arrivals, featured products, and top vendors.
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
 npm install
 npm run build
 php artisan serve
