@@ -3,6 +3,9 @@
 namespace App\Application\Ordering;
 
 use App\Application\Catalog\InventoryService;
+use App\Application\GiftCards\GiftCardService;
+use App\Application\Loyalty\LoyaltyService;
+use App\Application\Payouts\PayoutService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Ordering\Enums\OrderStatus;
@@ -13,7 +16,12 @@ use Illuminate\Validation\ValidationException;
 
 final class UpdateOrderStatusAction
 {
-    public function __construct(private readonly InventoryService $inventory) {}
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly PayoutService $payouts,
+        private readonly LoyaltyService $loyalty,
+        private readonly GiftCardService $giftCards,
+    ) {}
 
     public function execute(Order $order, OrderStatus $next): Order
     {
@@ -28,6 +36,10 @@ final class UpdateOrderStatusAction
 
             if ($next === OrderStatus::Cancelled) {
                 $this->restock($order);
+                // Points and gift-card money spent on the order go
+                // back to the buyer.
+                $this->loyalty->refundForCancelledOrder($order);
+                $this->giftCards->refundForCancelledOrder($order);
             }
 
             $order->forceFill([
@@ -40,6 +52,13 @@ final class UpdateOrderStatusAction
                     ? 'paid'
                     : $order->payment_status,
             ])->save();
+
+            if ($next === OrderStatus::Delivered) {
+                // The store earns its money and the buyer earns
+                // points once the order is in their hands.
+                $this->payouts->recordDelivered($order);
+                $this->loyalty->earnForOrder($order);
+            }
 
             return $order->fresh(['items', 'vendor', 'user']);
         });

@@ -73,6 +73,15 @@ token used for the request.
 
 Every cart response returns the full updated cart.
 
+Discounts stack in a fixed order: coupon first (only order groups
+priced in the coupon currency), loyalty points second (capped at
+the configured share of the subtotal, 20% by default, and by the
+buyer's balance), gift card last (only groups in the card
+currency; it can also cover shipping, and a partial spend keeps
+the remaining balance). Loyalty points and gift cards are funded
+by the marketplace, so they do not reduce store earnings; a coupon
+does. Points are earned when an order is delivered.
+
 ## Checkout and orders (signed in, verified email)
 
 ```http
@@ -87,6 +96,8 @@ Content-Type: application/json
     "address_line_1": "12 Corniche Road", "save": true
   },
   "coupon_code": "WELCOME10",
+  "loyalty_points": 120,
+  "gift_card_code": "GIFT-XXXX",
   "notes": "Ring the bell"
 }
 ```

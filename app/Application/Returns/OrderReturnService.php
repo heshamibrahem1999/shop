@@ -3,6 +3,7 @@
 namespace App\Application\Returns;
 
 use App\Application\Catalog\InventoryService;
+use App\Application\Payouts\PayoutService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Ordering\Enums\OrderStatus;
@@ -21,7 +22,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class OrderReturnService
 {
-    public function __construct(private readonly InventoryService $inventory) {}
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly PayoutService $payouts,
+    ) {}
 
     /**
      * Quantities of each order item that can still be returned: what was
@@ -222,11 +226,17 @@ final class OrderReturnService
             ]);
         }
 
-        return $this->transition($return, ReturnStatus::Refunded, [
+        $refunded = $this->transition($return, ReturnStatus::Refunded, [
             'refund_note' => trim($refundNote),
             'refund_status' => 'paid',
             'refunded_at' => now(),
         ]);
+
+        // The store gives the refunded earnings back (and gets its
+        // commission on them returned) in the payout ledger.
+        $this->payouts->reverseReturn($refunded);
+
+        return $refunded;
     }
 
     /**

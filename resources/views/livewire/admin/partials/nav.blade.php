@@ -7,6 +7,8 @@
         ['admin.orders.index', 'Orders'],
         ['admin.reviews.index', 'Reviews'],
         ['admin.coupons.index', 'Coupons'],
+        ['admin.payouts.index', 'Payouts'],
+        ['admin.gift-cards.index', 'Gift cards'],
         ['admin.returns.index', 'Returns'],
         ['admin.audit.index', 'Audit log'],
         ['admin.search.index', 'Search'],

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Checkout;
 
+use App\Application\GiftCards\GiftCardService;
+use App\Application\Loyalty\LoyaltyService;
 use App\Application\Ordering\CartService;
 use App\Application\Ordering\PlaceOrderAction;
 use App\Application\Promotions\CouponService;
@@ -54,6 +56,12 @@ final class Checkout extends Component
     public string $coupon_code = '';
 
     public ?string $applied_coupon_code = null;
+
+    public int $loyalty_points = 0;
+
+    public string $gift_card_code = '';
+
+    public ?string $applied_gift_card_code = null;
 
     public function mount(): ?RedirectResponse
     {
@@ -120,6 +128,46 @@ final class Checkout extends Component
         $this->coupon_code = $coupon->code;
     }
 
+    public function updatedGiftCardCode(): void
+    {
+        if ($this->applied_gift_card_code !== null
+            && app(GiftCardService::class)->normalizeCode($this->gift_card_code) !== $this->applied_gift_card_code) {
+            $this->applied_gift_card_code = null;
+        }
+    }
+
+    public function applyGiftCard(): void
+    {
+        $this->resetValidation('gift_card_code');
+
+        $throttleKey = 'gift-card-apply|'.$this->user()->getKey();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            throw ValidationException::withMessages([
+                'gift_card_code' => __('Too many gift card attempts. Wait a minute and try again.'),
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+
+        try {
+            $card = app(GiftCardService::class)->findUsable($this->gift_card_code);
+        } catch (ValidationException $exception) {
+            $this->applied_gift_card_code = null;
+            throw $exception;
+        }
+
+        $this->applied_gift_card_code = $card->code;
+        $this->gift_card_code = $card->code;
+    }
+
+    public function removeGiftCard(): void
+    {
+        $this->gift_card_code = '';
+        $this->applied_gift_card_code = null;
+        $this->resetValidation('gift_card_code');
+    }
+
     public function removeCoupon(): void
     {
         $this->coupon_code = '';
@@ -134,6 +182,7 @@ final class Checkout extends Component
         $rules = [
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'loyalty_points' => ['nullable', 'integer', 'min:0', 'max:1000000'],
         ];
 
         if ($this->use_new_address) {
@@ -186,10 +235,17 @@ final class Checkout extends Component
                 PaymentMethod::from($validated['payment_method']),
                 $validated['notes'] ?? null,
                 $this->applied_coupon_code ?? (trim($this->coupon_code) !== '' ? $this->coupon_code : null),
+                max(0, $this->loyalty_points),
+                $this->applied_gift_card_code ?? (trim($this->gift_card_code) !== '' ? $this->gift_card_code : null),
             );
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $field => $messages) {
-                $this->addError($field === 'coupon_code' ? 'coupon_code' : 'checkout', $messages[0]);
+                $this->addError(
+                    in_array($field, ['coupon_code', 'gift_card_code', 'loyalty_points'], true)
+                        ? $field
+                        : 'checkout',
+                    $messages[0],
+                );
             }
 
             return null;
@@ -223,12 +279,68 @@ final class Checkout extends Component
             }
         }
 
+        $loyalty = app(LoyaltyService::class);
+        $subtotalMinor = (int) array_sum($cart->totalsByCurrency());
+        $usablePoints = 0;
+
+        if ($this->loyalty_points > 0 && $loyalty->balance($this->user()) > 0) {
+            $usablePoints = $loyalty->usablePoints($this->user(), $this->loyalty_points, $subtotalMinor);
+        }
+
+        $totalsByCurrency = $cart->totalsByCurrency();
+        $shippingPreview = $this->previewShipping($couponPreview);
+        $loyaltyDiscountMinor = $loyalty->discountForPoints($usablePoints);
+
+        // Share the points discount across currencies the same way
+        // order placement shares it across stores.
+        $loyaltyByCurrency = [];
+
+        foreach ($totalsByCurrency as $currency => $minor) {
+            $loyaltyByCurrency[$currency] = $subtotalMinor > 0
+                ? intdiv($loyaltyDiscountMinor * $minor, $subtotalMinor)
+                : 0;
+        }
+
+        if ($loyaltyByCurrency !== []) {
+            $loyaltyByCurrency[array_key_first($loyaltyByCurrency)]
+                += $loyaltyDiscountMinor - array_sum($loyaltyByCurrency);
+        }
+
+        $giftCardPreview = null;
+
+        if ($this->applied_gift_card_code !== null) {
+            try {
+                $card = app(GiftCardService::class)->findUsable($this->applied_gift_card_code);
+                $payableMinor = ($totalsByCurrency[$card->currency] ?? 0)
+                    - ($couponPreview !== null && $couponPreview['currency'] === $card->currency
+                        ? $couponPreview['discount_minor']
+                        : 0)
+                    - ($loyaltyByCurrency[$card->currency] ?? 0)
+                    + collect($shippingPreview)->where('currency', $card->currency)->sum('fee_minor');
+
+                $giftCardPreview = [
+                    'code' => $card->code,
+                    'currency' => $card->currency,
+                    'balance_minor' => $card->balance_minor,
+                    'amount_minor' => min($card->balance_minor, max(0, $payableMinor)),
+                ];
+            } catch (ValidationException) {
+                $giftCardPreview = null;
+            }
+        }
+
         return view('livewire.checkout.checkout', [
             'lines' => $cart->lines(),
-            'totalsByCurrency' => $cart->totalsByCurrency(),
-            'shippingPreview' => $this->previewShipping($couponPreview),
+            'totalsByCurrency' => $totalsByCurrency,
+            'shippingPreview' => $shippingPreview,
             'couponPreview' => $couponPreview,
             'couponPreviewError' => $couponPreviewError,
+            'loyaltyBalance' => $loyalty->balance($this->user()),
+            'loyaltyUsablePoints' => $usablePoints,
+            'loyaltyDiscountMinor' => $loyaltyDiscountMinor,
+            'loyaltyByCurrency' => $loyaltyByCurrency,
+            'loyaltyMaxPercent' => (int) config('shop.loyalty.max_redeem_percent', 20),
+            'giftCardPreview' => $giftCardPreview,
             'addresses' => $this->user()->addresses()
                 ->orderByDesc('is_default_shipping')
                 ->orderBy('id')

@@ -157,6 +157,46 @@
                 @endif
             </div>
 
+            @if ($loyaltyBalance > 0)
+                <div class="mt-6 border-t border-slate-100 pt-5">
+                    <label for="loyalty_points" class="label">{{ __('Loyalty points') }}</label>
+                    <p class="mb-2 text-xs leading-5 text-slate-500">
+                        {{ __('You have :count points. Points can cover up to :percent% of your subtotal.', ['count' => number_format($loyaltyBalance), 'percent' => $loyaltyMaxPercent]) }}
+                    </p>
+                    <input id="loyalty_points" type="number" min="0" max="{{ $loyaltyBalance }}" wire:model.live.debounce.500ms="loyalty_points"
+                        class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
+                    @if ($loyaltyUsablePoints > 0)
+                        <p class="mt-2 text-sm font-medium text-emerald-700">
+                            {{ __('Using :count points', ['count' => number_format($loyaltyUsablePoints)]) }}
+                            @if ($loyaltyUsablePoints < $loyalty_points)
+                                <span class="text-slate-500">({{ __('capped by your balance and the :percent% limit', ['percent' => $loyaltyMaxPercent]) }})</span>
+                            @endif
+                        </p>
+                    @endif
+                    @error('loyalty_points') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            @endif
+
+            <div class="mt-6 border-t border-slate-100 pt-5">
+                <label for="gift_card_code" class="label">{{ __('Gift card') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
+                @if ($applied_gift_card_code && $giftCardPreview)
+                    <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+                        <span class="font-semibold text-emerald-800">
+                            {{ $giftCardPreview['code'] }} · {{ __(':amount will be used', ['amount' => \App\Support\Money\MoneyFormatter::formatMinor($giftCardPreview['amount_minor'], $giftCardPreview['currency'])]) }}
+                        </span>
+                        <button type="button" wire:click="removeGiftCard" class="font-semibold text-emerald-700 transition hover:text-emerald-900">{{ __('Remove') }}</button>
+                    </div>
+                @else
+                    <div class="flex gap-2">
+                        <input id="gift_card_code" type="text" wire:model="gift_card_code" placeholder="{{ __('e.g. GIFT-XXXX') }}" autocomplete="off"
+                            class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm uppercase outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
+                        <button type="button" wire:click="applyGiftCard"
+                            class="shrink-0 rounded-2xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">{{ __('Apply') }}</button>
+                    </div>
+                @endif
+                @error('gift_card_code') <p class="field-error">{{ $message }}</p> @enderror
+            </div>
+
             <dl class="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm">
                 @foreach ($totalsByCurrency as $currency => $minor)
                     <div class="flex items-center justify-between">
@@ -169,6 +209,18 @@
                             <dd class="font-semibold text-emerald-700">−{{ \App\Support\Money\MoneyFormatter::formatMinor($couponPreview['discount_minor'], $currency) }}</dd>
                         </div>
                     @endif
+                    @if (($loyaltyByCurrency[$currency] ?? 0) > 0)
+                        <div class="flex items-center justify-between">
+                            <dt class="text-emerald-700">{{ __('Loyalty points') }}</dt>
+                            <dd class="font-semibold text-emerald-700">−{{ \App\Support\Money\MoneyFormatter::formatMinor($loyaltyByCurrency[$currency], $currency) }}</dd>
+                        </div>
+                    @endif
+                    @if ($giftCardPreview && $giftCardPreview['currency'] === $currency && $giftCardPreview['amount_minor'] > 0)
+                        <div class="flex items-center justify-between">
+                            <dt class="text-emerald-700">{{ __('Gift card') }} {{ $giftCardPreview['code'] }}</dt>
+                            <dd class="font-semibold text-emerald-700">−{{ \App\Support\Money\MoneyFormatter::formatMinor($giftCardPreview['amount_minor'], $currency) }}</dd>
+                        </div>
+                    @endif
                     @foreach (collect($shippingPreview)->where('currency', $currency) as $shippingLine)
                         <div class="flex items-center justify-between">
                             <dt class="text-slate-500">Shipping · {{ $shippingLine['vendor_name'] }}{{ $shippingLine['zone_name'] ? ' ('.$shippingLine['zone_name'].')' : '' }}</dt>
@@ -177,7 +229,7 @@
                     @endforeach
                     <div class="flex items-center justify-between">
                         <dt class="font-semibold text-slate-950">Total{{ count($totalsByCurrency) > 1 ? ' ('.$currency.')' : '' }}</dt>
-                        <dd class="text-base font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($minor - ($couponPreview && $couponPreview['currency'] === $currency ? $couponPreview['discount_minor'] : 0) + collect($shippingPreview)->where('currency', $currency)->sum('fee_minor'), $currency) }}</dd>
+                        <dd class="text-base font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor(max(0, $minor - ($couponPreview && $couponPreview['currency'] === $currency ? $couponPreview['discount_minor'] : 0) - ($loyaltyByCurrency[$currency] ?? 0) - ($giftCardPreview && $giftCardPreview['currency'] === $currency ? $giftCardPreview['amount_minor'] : 0) + collect($shippingPreview)->where('currency', $currency)->sum('fee_minor')), $currency) }}</dd>
                     </div>
                 @endforeach
             </dl>

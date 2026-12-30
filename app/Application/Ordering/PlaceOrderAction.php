@@ -3,6 +3,8 @@
 namespace App\Application\Ordering;
 
 use App\Application\Catalog\InventoryService;
+use App\Application\GiftCards\GiftCardService;
+use App\Application\Loyalty\LoyaltyService;
 use App\Application\Promotions\CouponService;
 use App\Application\Sellers\VendorMemberNotifier;
 use App\Application\Shipping\ShippingService;
@@ -29,6 +31,13 @@ use Illuminate\Validation\ValidationException;
  * (decrement only while enough remains), so two buyers racing for the
  * last unit cannot both succeed; the loser rolls back with no orders
  * created and their cart untouched.
+ *
+ * Discount stacking order: coupon first (only groups priced in the
+ * coupon currency), loyalty points second (capped at a share of the
+ * whole subtotal, shared across all groups), gift card last (only
+ * groups in the card currency, and it can also cover shipping).
+ * Loyalty and gift-card amounts are funded by the marketplace, so
+ * they never reduce what a store earns.
  */
 final class PlaceOrderAction
 {
@@ -38,6 +47,8 @@ final class PlaceOrderAction
         private readonly VendorMemberNotifier $memberNotifier,
         private readonly ShippingService $shipping,
         private readonly InventoryService $inventory,
+        private readonly LoyaltyService $loyalty,
+        private readonly GiftCardService $giftCards,
     ) {}
 
     /**
@@ -49,6 +60,8 @@ final class PlaceOrderAction
         PaymentMethod $paymentMethod = PaymentMethod::CashOnDelivery,
         ?string $notes = null,
         ?string $couponCode = null,
+        int $loyaltyPoints = 0,
+        ?string $giftCardCode = null,
     ): Collection {
         if ($address->user_id !== $user->getKey()) {
             throw ValidationException::withMessages([
@@ -62,7 +75,7 @@ final class PlaceOrderAction
             throw new EmptyCartException;
         }
 
-        [$orders, $lowStockAlerts] = DB::transaction(function () use ($user, $address, $paymentMethod, $notes, $couponCode, $lines): array {
+        [$orders, $lowStockAlerts] = DB::transaction(function () use ($user, $address, $paymentMethod, $notes, $couponCode, $loyaltyPoints, $giftCardCode, $lines): array {
             // Re-read every product fresh and locked, in a stable order,
             // so prices, availability and stock are current.
             $products = Product::query()
@@ -181,24 +194,91 @@ final class PlaceOrderAction
                 $discountByGroup = $this->coupons->allocate($coupon, $eligibleSubtotals);
             }
 
+            $subtotalByGroup = $groups
+                ->map(fn (Collection $vendorLines): int => (int) $vendorLines->sum(
+                    fn (CartLine $line): int => $line->lineTotalMinor(),
+                ))
+                ->all();
+
+            // Loyalty points: capped by balance and by the share of
+            // the subtotal points may cover, shared across groups in
+            // proportion to their subtotals.
+            $usablePoints = $this->loyalty->usablePoints(
+                $user,
+                $loyaltyPoints,
+                (int) array_sum($subtotalByGroup),
+            );
+            $loyaltyDiscountByGroup = $usablePoints > 0
+                ? $this->allocateProportional(
+                    $this->loyalty->discountForPoints($usablePoints),
+                    $subtotalByGroup,
+                )
+                : [];
+            $loyaltyPointsByGroup = $usablePoints > 0
+                ? $this->allocateProportional($usablePoints, $subtotalByGroup)
+                : [];
+
+            // Shipping is quoted per group before the gift card is
+            // allocated, because a gift card can cover delivery too.
+            // The free-over threshold still looks at goods after the
+            // coupon, as before.
+            $shippingByGroup = [];
+
+            foreach ($groups as $groupKey => $vendorLines) {
+                $first = $vendorLines->first();
+                $shippingByGroup[$groupKey] = $this->shipping->quote(
+                    $first->product->vendor_id,
+                    $first->product->currency,
+                    $address->state,
+                    $address->city,
+                    $subtotalByGroup[$groupKey] - (int) ($discountByGroup[$groupKey] ?? 0),
+                );
+            }
+
+            // Gift card last: only groups in the card currency, up
+            // to what is still payable there (goods after coupon and
+            // points, plus shipping). Partial spends keep the rest
+            // of the balance on the card.
+            $giftCard = null;
+            $giftDiscountByGroup = [];
+            $giftTotalMinor = 0;
+
+            if ($giftCardCode !== null && trim($giftCardCode) !== '') {
+                $giftCard = $this->giftCards->findUsable($giftCardCode, lock: true);
+
+                $payableByGroup = [];
+
+                foreach ($groups as $groupKey => $vendorLines) {
+                    if ($vendorLines->first()->product->currency !== $giftCard->currency) {
+                        continue;
+                    }
+
+                    $payableByGroup[$groupKey] = max(0,
+                        $subtotalByGroup[$groupKey]
+                        - (int) ($discountByGroup[$groupKey] ?? 0)
+                        - (int) ($loyaltyDiscountByGroup[$groupKey] ?? 0)
+                        + $shippingByGroup[$groupKey]['fee_minor']);
+                }
+
+                if ($payableByGroup === [] || array_sum($payableByGroup) < 1) {
+                    throw ValidationException::withMessages([
+                        'gift_card_code' => __('That gift card cannot be used with this cart.'),
+                    ]);
+                }
+
+                $giftTotalMinor = min($giftCard->balance_minor, (int) array_sum($payableByGroup));
+                $giftDiscountByGroup = $this->allocateProportional($giftTotalMinor, $payableByGroup);
+            }
+
             $orders = $groups
-                ->map(function (Collection $vendorLines, string $groupKey) use ($user, $address, $paymentMethod, $notes, $coupon, $discountByGroup): Order {
+                ->map(function (Collection $vendorLines, string $groupKey) use ($user, $address, $paymentMethod, $notes, $coupon, $discountByGroup, $loyaltyDiscountByGroup, $loyaltyPointsByGroup, $giftCard, $giftDiscountByGroup, $shippingByGroup): Order {
                     $first = $vendorLines->first();
                     $subtotalMinor = (int) $vendorLines->sum(fn (CartLine $line): int => $line->lineTotalMinor());
                     $discountMinor = (int) ($discountByGroup[$groupKey] ?? 0);
 
-                    // Delivery is priced per store from its shipping
-                    // zones, matched on the address governorate/city.
-                    // The free-over threshold looks at what the buyer
-                    // pays for goods after any coupon. Stores without
-                    // a matching zone ship free.
-                    $shippingQuote = $this->shipping->quote(
-                        $first->product->vendor_id,
-                        $first->product->currency,
-                        $address->state,
-                        $address->city,
-                        $subtotalMinor - $discountMinor,
-                    );
+                    $shippingQuote = $shippingByGroup[$groupKey];
+                    $loyaltyDiscountMinor = (int) ($loyaltyDiscountByGroup[$groupKey] ?? 0);
+                    $giftDiscountMinor = (int) ($giftDiscountByGroup[$groupKey] ?? 0);
 
                     $order = Order::query()->create([
                         'user_id' => $user->getKey(),
@@ -213,7 +293,12 @@ final class PlaceOrderAction
                         'shipping_zone_name' => $shippingQuote['zone']?->name,
                         'discount_minor' => $discountMinor,
                         'coupon_code' => $discountMinor > 0 ? $coupon?->code : null,
-                        'total_minor' => $subtotalMinor - $discountMinor + $shippingQuote['fee_minor'],
+                        'loyalty_discount_minor' => $loyaltyDiscountMinor,
+                        'loyalty_points' => (int) ($loyaltyPointsByGroup[$groupKey] ?? 0),
+                        'gift_card_discount_minor' => $giftDiscountMinor,
+                        'gift_card_code' => $giftDiscountMinor > 0 ? $giftCard?->code : null,
+                        'total_minor' => $subtotalMinor - $discountMinor - $loyaltyDiscountMinor
+                            - $giftDiscountMinor + $shippingQuote['fee_minor'],
                         'recipient_name' => $address->recipient_name,
                         'phone' => $address->phone,
                         'country_code' => $address->country_code,
@@ -278,6 +363,17 @@ final class PlaceOrderAction
                 ]);
             }
 
+            if ($usablePoints > 0) {
+                $this->loyalty->recordRedeem($user, $usablePoints, $orders->first());
+            }
+
+            if ($giftCard !== null && $giftTotalMinor > 0) {
+                $giftOrders = $orders->filter(
+                    fn (Order $order): bool => (int) $order->gift_card_discount_minor > 0,
+                );
+                $this->giftCards->redeem($giftCard, $user, $giftOrders->first(), $giftTotalMinor);
+            }
+
             // Products whose stock crossed their alert level with
             // this order. Alerting once per crossing: a product
             // already at or below the level does not alert again
@@ -323,5 +419,39 @@ final class PlaceOrderAction
         }
 
         return $orders;
+    }
+
+    /**
+     * Share an amount across order groups in proportion to their
+     * weights; rounding remainder goes to the largest group.
+     *
+     * @param  array<string, int>  $weightsByGroup
+     * @return array<string, int>
+     */
+    private function allocateProportional(int $amount, array $weightsByGroup): array
+    {
+        $totalWeight = (int) array_sum($weightsByGroup);
+
+        if ($amount < 1 || $totalWeight < 1) {
+            return [];
+        }
+
+        $allocation = [];
+        $allocated = 0;
+
+        foreach ($weightsByGroup as $groupKey => $weight) {
+            $share = intdiv($amount * $weight, $totalWeight);
+            $allocation[$groupKey] = $share;
+            $allocated += $share;
+        }
+
+        $remainder = $amount - $allocated;
+
+        if ($remainder > 0) {
+            $largestGroup = array_search(max($weightsByGroup), $weightsByGroup, true);
+            $allocation[$largestGroup] += $remainder;
+        }
+
+        return $allocation;
     }
 }

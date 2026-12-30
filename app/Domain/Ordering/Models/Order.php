@@ -35,6 +35,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shipping_zone_name',
     'discount_minor',
     'coupon_code',
+    'loyalty_discount_minor',
+    'loyalty_points',
+    'gift_card_discount_minor',
+    'gift_card_code',
     'total_minor',
     'recipient_name',
     'phone',
@@ -68,6 +72,9 @@ class Order extends Model
             'subtotal_minor' => 'integer',
             'shipping_minor' => 'integer',
             'discount_minor' => 'integer',
+            'loyalty_discount_minor' => 'integer',
+            'loyalty_points' => 'integer',
+            'gift_card_discount_minor' => 'integer',
             'total_minor' => 'integer',
             'confirmed_at' => 'datetime',
             'shipped_at' => 'datetime',
@@ -129,6 +136,20 @@ class Order extends Model
     public function formattedDiscount(): string
     {
         return MoneyFormatter::format($this->discount());
+    }
+
+    public function formattedLoyaltyDiscount(): string
+    {
+        return MoneyFormatter::format(
+            Money::ofMinor((int) $this->loyalty_discount_minor, $this->currency),
+        );
+    }
+
+    public function formattedGiftCardDiscount(): string
+    {
+        return MoneyFormatter::format(
+            Money::ofMinor((int) $this->gift_card_discount_minor, $this->currency),
+        );
     }
 
     public function formattedSubtotal(): string

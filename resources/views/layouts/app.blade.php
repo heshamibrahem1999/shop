@@ -122,6 +122,7 @@
                     @else
                         <a href="{{ route('products.index') }}" class="nav-link hidden md:inline-flex">{{ __('Products') }}</a>
                         <a href="{{ route('orders.index') }}" class="nav-link">{{ __('My orders') }}</a>
+                        <a href="{{ route('loyalty.index') }}" class="nav-link">{{ __('Points') }}</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

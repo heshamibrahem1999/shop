@@ -4,6 +4,8 @@ namespace App\Domain\Sellers\Models;
 
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Ordering\Models\Order;
+use App\Domain\Payouts\Models\PayoutRequest;
+use App\Domain\Payouts\Models\VendorLedgerEntry;
 use App\Domain\Returns\Models\OrderReturn;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
@@ -32,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
     'phone',
     'status',
     'default_currency',
+    'commission_percent',
     'low_stock_threshold',
     'settings',
     'created_by_user_id',
@@ -52,6 +55,7 @@ class Vendor extends Model
             'status' => VendorStatus::class,
             'settings' => 'array',
             'low_stock_threshold' => 'integer',
+            'commission_percent' => 'decimal:2',
         ];
     }
 
@@ -68,6 +72,16 @@ class Vendor extends Model
     public function orderReturns(): HasMany
     {
         return $this->hasMany(OrderReturn::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(VendorLedgerEntry::class);
+    }
+
+    public function payoutRequests(): HasMany
+    {
+        return $this->hasMany(PayoutRequest::class);
     }
 
     public function shippingZones(): HasMany

@@ -44,6 +44,8 @@ class OrderController extends Controller
             'address.save' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
+            'loyalty_points' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'gift_card_code' => ['nullable', 'string', 'max:64'],
         ]);
 
         if (! empty($validated['address_id'])) {
@@ -80,6 +82,8 @@ class OrderController extends Controller
                 $address,
                 notes: $validated['notes'] ?? null,
                 couponCode: $validated['coupon_code'] ?? null,
+                loyaltyPoints: $validated['loyalty_points'] ?? 0,
+                giftCardCode: $validated['gift_card_code'] ?? null,
             );
         } catch (EmptyCartException) {
             throw ValidationException::withMessages(['cart' => ['Your cart is empty.']]);

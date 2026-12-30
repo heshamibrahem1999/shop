@@ -15,8 +15,10 @@ use App\Livewire\Admin\Categories\Index as AdminCategories;
 use App\Livewire\Admin\Coupons\CouponForm;
 use App\Livewire\Admin\Coupons\Index as AdminCoupons;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
+use App\Livewire\Admin\GiftCards\Index as AdminGiftCards;
 use App\Livewire\Admin\Orders\Index as AdminOrders;
 use App\Livewire\Admin\Orders\Show as AdminOrderShow;
+use App\Livewire\Admin\Payouts\Index as AdminPayouts;
 use App\Livewire\Admin\Products\Index as AdminProducts;
 use App\Livewire\Admin\Returns\Index as AdminReturns;
 use App\Livewire\Admin\Reviews\Index as AdminReviews;
@@ -28,6 +30,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Checkout\Checkout;
+use App\Livewire\Loyalty\Index as LoyaltyIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\Orders\Index as OrdersIndex;
 use App\Livewire\Orders\Show as OrderShow;
@@ -36,10 +39,11 @@ use App\Livewire\Storefront\ComparePage;
 use App\Livewire\Storefront\WishlistPage;
 use App\Livewire\Vendor\Create as CreateVendor;
 use App\Livewire\Vendor\Dashboard as VendorDashboard;
-use App\Livewire\Vendor\Inventory\Index as VendorInventory;
 use App\Livewire\Vendor\Index as VendorIndex;
+use App\Livewire\Vendor\Inventory\Index as VendorInventory;
 use App\Livewire\Vendor\Orders\Index as VendorOrders;
 use App\Livewire\Vendor\Orders\Show as VendorOrderShow;
+use App\Livewire\Vendor\Payouts\Index as VendorPayouts;
 use App\Livewire\Vendor\Products\Index as VendorProducts;
 use App\Livewire\Vendor\Products\ProductForm;
 use App\Livewire\Vendor\Products\Variants as VendorProductVariants;
@@ -79,6 +83,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/wishlist', WishlistPage::class)->name('wishlist.index');
     Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
+    Route::get('/loyalty', LoyaltyIndex::class)->name('loyalty.index');
 });
 
 Route::post('/logout', LogoutController::class)
@@ -117,6 +122,7 @@ Route::middleware(['auth', 'verified', 'seller'])
         Route::get('/{vendor}/reports/orders.csv', [ReportExportController::class, 'orders'])->name('reports.orders.csv');
         Route::get('/{vendor}/reports/products.csv', [ReportExportController::class, 'products'])->name('reports.products.csv');
         Route::get('/{vendor}/shipping', VendorShipping::class)->name('shipping.index');
+        Route::get('/{vendor}/payouts', VendorPayouts::class)->name('payouts.index');
     });
 
 Route::middleware(['auth', 'verified', 'admin'])
@@ -138,4 +144,6 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/coupons', AdminCoupons::class)->name('coupons.index');
         Route::get('/coupons/create', CouponForm::class)->name('coupons.create');
         Route::get('/coupons/{coupon}/edit', CouponForm::class)->name('coupons.edit');
+        Route::get('/payouts', AdminPayouts::class)->name('payouts.index');
+        Route::get('/gift-cards', AdminGiftCards::class)->name('gift-cards.index');
     });

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Identity\Enums\AccountType;
 use App\Domain\Identity\Models\Address;
+use App\Domain\Loyalty\Models\LoyaltyPointEntry;
 use App\Domain\Ordering\Models\Cart;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Promotions\Models\CouponUsage;
@@ -118,6 +119,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function wishlistItems(): HasMany
     {
         return $this->hasMany(WishlistItem::class);
+    }
+
+    public function loyaltyPointEntries(): HasMany
+    {
+        return $this->hasMany(LoyaltyPointEntry::class);
     }
 
     public function orderReturns(): HasMany
