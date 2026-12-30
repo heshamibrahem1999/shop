@@ -57,7 +57,10 @@ token used for the request.
   combination).
 - `GET /api/v1/categories` — active categories with product counts.
 - `GET /api/v1/stores` — active stores, paginated.
-- `GET /api/v1/stores/{id-or-slug}` — one store.
+- `GET /api/v1/stores/{id-or-slug}` — one store. Stores carry
+  `is_on_vacation`, `vacation_message` and `vacation_until`; while a
+  store is on vacation its products are absent from product lists
+  and cannot be added to a cart or checked out.
 
 ## Cart (signed in)
 

@@ -33,6 +33,9 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
     'email',
     'phone',
     'status',
+    'vacation_mode',
+    'vacation_message',
+    'vacation_until',
     'default_currency',
     'commission_percent',
     'low_stock_threshold',
@@ -53,10 +56,27 @@ class Vendor extends Model
     {
         return [
             'status' => VendorStatus::class,
+            'vacation_mode' => 'boolean',
+            'vacation_until' => 'date',
             'settings' => 'array',
             'low_stock_threshold' => 'integer',
             'commission_percent' => 'decimal:2',
         ];
+    }
+
+    /**
+     * True while the owner has paused selling. A return date in the
+     * past ends the pause on its own, so no scheduled job is needed
+     * for the store to reopen.
+     */
+    public function isOnVacation(): bool
+    {
+        if (! $this->vacation_mode) {
+            return false;
+        }
+
+        return $this->vacation_until === null
+            || $this->vacation_until->gte(today());
     }
 
     public function products(): HasMany

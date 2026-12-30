@@ -143,8 +143,9 @@
                 <a href="{{ route('products.index', ['deals' => 1]) }}" class="nav-link shrink-0 font-bold text-brand-800">
                     <span aria-hidden="true">⚡</span> {{ __('Flash deals') }}
                 </a>
-                @foreach (app(\App\Application\Storefront\StorefrontCache::class)->remember('nav.categories', 3600, fn () => \App\Domain\Catalog\Models\Category::query()->active()->orderBy('sort_order')->orderBy('name')->limit(8)->get()) as $navCategory)
-                    <a href="{{ route('products.index', ['category' => $navCategory->slug]) }}" class="nav-link shrink-0">{{ $navCategory->name }}</a>
+                {{-- Plain arrays only: model objects do not survive unserializing from the database/file cache stores. --}}
+                @foreach (app(\App\Application\Storefront\StorefrontCache::class)->remember('nav.categories', 3600, fn () => \App\Domain\Catalog\Models\Category::query()->active()->orderBy('sort_order')->orderBy('name')->limit(8)->get(['name', 'slug'])->map(fn ($category) => ['name' => $category->name, 'slug' => $category->slug])->all()) as $navCategory)
+                    <a href="{{ route('products.index', ['category' => $navCategory['slug']]) }}" class="nav-link shrink-0">{{ $navCategory['name'] }}</a>
                 @endforeach
             </div>
         </nav>

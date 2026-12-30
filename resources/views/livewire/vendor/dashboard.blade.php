@@ -39,6 +39,18 @@
         </div>
     @endif
 
+    @if ($vendor->isOnVacation())
+        <div role="status" class="mt-7 rounded-2xl border border-sky-200 bg-sky-50 p-5">
+            <h2 class="font-semibold text-sky-950">{{ __('Vacation mode is on') }}</h2>
+            <p class="mt-1 text-sm leading-6 text-sky-900">
+                {{ __('Your products are hidden from shoppers and cannot be ordered.') }}
+                @if ($vendor->vacation_until)
+                    {{ __('The store reopens on :date.', ['date' => $vendor->vacation_until->translatedFormat('M j, Y')]) }}
+                @endif
+            </p>
+        </div>
+    @endif
+
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <section class="stat-card">
             <p class="stat-card__label">{{ __('Store status') }}</p>
@@ -126,6 +138,36 @@
                     </li>
                 @endforeach
             </ul>
+        </section>
+    @endif
+
+    @if ($canManageVacation)
+        <section class="mt-8 card p-6" aria-labelledby="vacation-title">
+            <h2 id="vacation-title" class="text-lg font-semibold text-slate-950">{{ __('Vacation mode') }}</h2>
+            <p class="mt-1 text-sm leading-6 text-slate-500">{{ __('Pause selling while you are away. Products disappear from the storefront and cannot be ordered, but orders already placed keep moving and your catalog stays as it is.') }}</p>
+
+            <form wire:submit="saveVacation" class="mt-5 space-y-4">
+                <label class="flex items-center gap-3 text-sm font-semibold text-slate-900">
+                    <input type="checkbox" wire:model="vacation_mode" class="h-5 w-5 rounded border-slate-300 text-brand-700 focus:ring-brand-600">
+                    {{ __('Pause my store') }}
+                </label>
+
+                <div class="grid gap-4 sm:grid-cols-[1.4fr_0.6fr]">
+                    <div>
+                        <label for="vacation_message" class="label">{{ __('Message for shoppers (optional)') }}</label>
+                        <input id="vacation_message" type="text" wire:model="vacation_message" maxlength="255"
+                            placeholder="{{ __('We are on a short break and will be back soon.') }}" class="input">
+                        @error('vacation_message') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="vacation_until" class="label">{{ __('Reopen on (optional)') }}</label>
+                        <input id="vacation_until" type="date" wire:model="vacation_until" min="{{ today()->toDateString() }}" class="input">
+                        @error('vacation_until') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <button type="submit" wire:loading.attr="disabled" class="btn btn-primary">{{ __('Save vacation settings') }}</button>
+            </form>
         </section>
     @endif
 

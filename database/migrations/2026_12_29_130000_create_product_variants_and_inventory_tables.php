@@ -67,11 +67,17 @@ return new class extends Migration
                 ->after('product_id')
                 ->constrained()
                 ->cascadeOnDelete();
-            $table->dropUnique('cart_items_cart_product_unique');
             $table->unique(
                 ['cart_id', 'product_id', 'product_variant_id'],
                 'cart_items_cart_product_variant_unique',
             );
+        });
+
+        // Separate step: on MySQL/MariaDB the old unique index is the
+        // one backing the cart_id foreign key, so it can only be
+        // dropped after its replacement above exists.
+        Schema::table('cart_items', function (Blueprint $table): void {
+            $table->dropUnique('cart_items_cart_product_unique');
         });
 
         Schema::table('order_items', function (Blueprint $table): void {
@@ -125,10 +131,15 @@ return new class extends Migration
             $table->dropConstrainedForeignId('product_variant_id');
         });
 
+        // Restore the original unique first so the cart_id foreign key
+        // keeps an index on MySQL/MariaDB while the variant one goes.
+        Schema::table('cart_items', function (Blueprint $table): void {
+            $table->unique(['cart_id', 'product_id'], 'cart_items_cart_product_unique');
+        });
+
         Schema::table('cart_items', function (Blueprint $table): void {
             $table->dropUnique('cart_items_cart_product_variant_unique');
             $table->dropConstrainedForeignId('product_variant_id');
-            $table->unique(['cart_id', 'product_id'], 'cart_items_cart_product_unique');
         });
 
         Schema::dropIfExists('product_variant_values');

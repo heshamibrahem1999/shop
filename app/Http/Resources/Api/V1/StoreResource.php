@@ -17,6 +17,9 @@ class StoreResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'default_currency' => $this->default_currency,
+            'is_on_vacation' => $this->isOnVacation(),
+            'vacation_message' => $this->isOnVacation() ? $this->vacation_message : null,
+            'vacation_until' => $this->isOnVacation() ? $this->vacation_until?->toDateString() : null,
             'products_count' => $this->whenCounted('products'),
             'url' => route('store.show', ['slug' => $this->slug]),
         ];

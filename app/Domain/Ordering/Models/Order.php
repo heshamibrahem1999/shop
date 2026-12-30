@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property OrderStatus $status
@@ -170,5 +171,87 @@ class Order extends Model
     public function itemCount(): int
     {
         return (int) $this->items->sum('quantity');
+    }
+
+    /**
+     * The buyer-facing tracking timeline: one entry per step the order
+     * passes through, with the moment it happened when it has. A
+     * cancelled order ends at the cancellation instead of delivery.
+     *
+     * @return array<int, array{key: string, label: string, description: string, at: ?Carbon, state: string}>
+     */
+    public function trackingSteps(): array
+    {
+        $cancelled = $this->status === OrderStatus::Cancelled;
+
+        $steps = [
+            [
+                'key' => 'placed',
+                'label' => __('Order placed'),
+                'description' => __('We have your order and the store has been notified.'),
+                'at' => $this->created_at,
+            ],
+            [
+                'key' => 'confirmed',
+                'label' => __('Confirmed by the store'),
+                'description' => __('The store accepted your order and is preparing it.'),
+                'at' => $this->confirmed_at,
+            ],
+        ];
+
+        if ($cancelled) {
+            $steps[] = [
+                'key' => 'cancelled',
+                'label' => __('Cancelled'),
+                'description' => __('This order was cancelled and its items returned to stock.'),
+                'at' => $this->cancelled_at,
+            ];
+        } else {
+            $steps[] = [
+                'key' => 'shipped',
+                'label' => __('On its way'),
+                'description' => __('Your order has left the store. Keep your phone nearby.'),
+                'at' => $this->shipped_at,
+            ];
+            $steps[] = [
+                'key' => 'delivered',
+                'label' => __('Delivered'),
+                'description' => __('Enjoy your order. You can review the products or request a return from this page.'),
+                'at' => $this->delivered_at,
+            ];
+        }
+
+        if ($cancelled) {
+            foreach ($steps as $index => $step) {
+                $steps[$index]['state'] = match (true) {
+                    $step['key'] === 'cancelled' => 'cancelled',
+                    $step['at'] !== null => 'done',
+                    default => 'upcoming',
+                };
+            }
+
+            return $steps;
+        }
+
+        // Older orders may miss a timestamp for a step the status has
+        // already passed; treat every step up to the current status as
+        // reached so the timeline never shows a gap.
+        $reached = match ($this->status) {
+            OrderStatus::Pending => 0,
+            OrderStatus::Confirmed => 1,
+            OrderStatus::Shipped => 2,
+            OrderStatus::Delivered => 3,
+            OrderStatus::Cancelled => 0,
+        };
+
+        foreach ($steps as $index => $step) {
+            $steps[$index]['state'] = match (true) {
+                $index < $reached => 'done',
+                $index === $reached => $this->status->isFinal() ? 'done' : 'current',
+                default => 'upcoming',
+            };
+        }
+
+        return $steps;
     }
 }

@@ -204,7 +204,9 @@ class Product extends Model implements HasMedia
 
     /**
      * Products that may be shown in the public storefront: published by an
-     * active vendor in an active category.
+     * active vendor in an active category. A store on vacation is paused,
+     * so its products are hidden everywhere this scope is used — listing,
+     * search, cart and checkout included — until it reopens.
      *
      * @param  Builder<Product>  $query
      * @return Builder<Product>
@@ -214,7 +216,12 @@ class Product extends Model implements HasMedia
         return $query
             ->where('status', ProductStatus::Active->value)
             ->whereHas('vendor', fn (Builder $vendorQuery) => $vendorQuery
-                ->where('status', VendorStatus::Active->value))
+                ->where('status', VendorStatus::Active->value)
+                ->where(fn (Builder $vacationQuery) => $vacationQuery
+                    ->where('vacation_mode', false)
+                    ->orWhere(fn (Builder $returnQuery) => $returnQuery
+                        ->whereNotNull('vacation_until')
+                        ->where('vacation_until', '<', today()->toDateString()))))
             ->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery
                 ->where('is_active', true));
     }

@@ -36,6 +36,31 @@ class StorefrontCacheTest extends TestCase
         $this->get(route('sitemap'))->assertOk()->assertSee($product->slug, false);
     }
 
+    public function test_homepage_and_nav_survive_a_serializing_cache_store(): void
+    {
+        // The default cache store is the database, which serializes
+        // values; model objects come back as incomplete classes there.
+        // Cached storefront data must therefore be plain arrays, which
+        // this checks by loading the homepage and an app-layout page
+        // twice: once to fill the cache, once to read it back.
+        config(['cache.default' => 'database']);
+
+        $vendor = Vendor::factory()->create(['slug' => 'serializing-store', 'status' => VendorStatus::Active]);
+        $category = Category::factory()->create(['name' => 'Serializing Category']);
+        Product::factory()->create([
+            'vendor_id' => $vendor->getKey(),
+            'category_id' => $category->getKey(),
+            'name' => 'Serializing Product',
+            'currency' => 'EGP',
+        ]);
+
+        $this->get(route('home'))->assertOk()->assertSee('Serializing Product');
+        $this->get(route('home'))->assertOk()->assertSee('Serializing Product');
+
+        $this->get(route('login'))->assertOk()->assertSee('Serializing Category');
+        $this->get(route('login'))->assertOk()->assertSee('Serializing Category');
+    }
+
     public function test_scheduler_registers_maintenance_tasks(): void
     {
         Artisan::call('schedule:list');

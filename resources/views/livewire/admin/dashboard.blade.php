@@ -49,6 +49,70 @@
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <section class="card p-6" aria-labelledby="orders-chart-title">
+            <h2 id="orders-chart-title" class="text-lg font-semibold text-slate-950">{{ __('Orders — last 14 days') }}</h2>
+            <p class="mt-1 text-xs text-slate-500">{{ __('Placed orders per day, cancellations excluded.') }}</p>
+            @php($maxOrders = max(1, collect($stats['days'])->max('orders')))
+            @php($chartWidth = 720)
+            @php($chartHeight = 180)
+            @php($barSlot = $chartWidth / max(1, count($stats['days'])))
+            <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight + 34 }}" class="mt-5 w-full" role="img"
+                aria-label="{{ __('Bar chart of orders placed per day for the last 14 days') }}">
+                @foreach ($stats['days'] as $index => $day)
+                    @php($barHeight = max(2, (int) round($day['orders'] / $maxOrders * $chartHeight)))
+                    @php($x = $index * $barSlot + $barSlot * 0.18)
+                    @php($barWidth = $barSlot * 0.64)
+                    <rect x="{{ $x }}" y="{{ $chartHeight - $barHeight }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="5" fill="#0f766e">
+                        <title>{{ $day['label'] }}: {{ $day['orders'] }} {{ __('orders') }}</title>
+                    </rect>
+                    <text x="{{ $x + $barWidth / 2 }}" y="{{ $chartHeight + 16 }}" text-anchor="middle" font-size="10" fill="#64748b">{{ $day['label'] }}</text>
+                    <text x="{{ $x + $barWidth / 2 }}" y="{{ $chartHeight + 30 }}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">{{ $day['orders'] }}</text>
+                @endforeach
+                <line x1="0" y1="{{ $chartHeight }}" x2="{{ $chartWidth }}" y2="{{ $chartHeight }}" stroke="#e2e8f0" stroke-width="1"/>
+            </svg>
+        </section>
+
+        <section class="card p-6" aria-labelledby="revenue-chart-title">
+            <h2 id="revenue-chart-title" class="text-lg font-semibold text-slate-950">{{ __('Revenue collected — last 14 days') }}</h2>
+            <p class="mt-1 text-xs text-slate-500">{{ __('Delivered or paid orders, by currency.') }}</p>
+            @forelse ($stats['revenue_by_currency'] as $currency => $series)
+                @php($maxRevenue = max(1, collect($series)->max('revenue_minor')))
+                @php($chartWidth = 720)
+                @php($chartHeight = 180)
+                @php($barSlot = $chartWidth / max(1, count($series)))
+                <p class="mt-4 text-sm font-bold text-slate-700">{{ $currency }}</p>
+                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight + 34 }}" class="mt-2 w-full" role="img"
+                    aria-label="{{ __('Bar chart of collected revenue in :currency per day for the last 14 days', ['currency' => $currency]) }}">
+                    @foreach ($series as $index => $day)
+                        @php($barHeight = max(2, (int) round($day['revenue_minor'] / $maxRevenue * $chartHeight)))
+                        @php($x = $index * $barSlot + $barSlot * 0.18)
+                        @php($barWidth = $barSlot * 0.64)
+                        <rect x="{{ $x }}" y="{{ $chartHeight - $barHeight }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="5" fill="#047857">
+                            <title>{{ $day['label'] }}: {{ \App\Support\Money\MoneyFormatter::formatMinor($day['revenue_minor'], $currency) }}</title>
+                        </rect>
+                        <text x="{{ $x + $barWidth / 2 }}" y="{{ $chartHeight + 16 }}" text-anchor="middle" font-size="10" fill="#64748b">{{ $day['label'] }}</text>
+                    @endforeach
+                    <line x1="0" y1="{{ $chartHeight }}" x2="{{ $chartWidth }}" y2="{{ $chartHeight }}" stroke="#e2e8f0" stroke-width="1"/>
+                </svg>
+            @empty
+                <p class="mt-5 text-sm leading-6 text-slate-500">{{ __('No collected revenue in the last 14 days yet.') }}</p>
+            @endforelse
+
+            @if (! empty($stats['top_stores']))
+                <h3 class="mt-6 text-sm font-bold text-slate-950">{{ __('Top stores by collected revenue (14 days)') }}</h3>
+                <ul class="mt-3 divide-y divide-slate-100">
+                    @foreach ($stats['top_stores'] as $store)
+                        <li wire:key="top-store-{{ $store['slug'] }}-{{ $store['currency'] }}" class="flex items-center justify-between gap-3 py-2.5 text-sm">
+                            <a href="{{ route('store.show', ['slug' => $store['slug']]) }}" class="font-semibold text-slate-900 hover:text-brand-700">{{ $store['name'] }}</a>
+                            <span class="text-slate-500">{{ $store['orders'] }} {{ __(Str::plural('order', $store['orders'])) }} · <span class="font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($store['revenue_minor'], $store['currency']) }}</span></span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <section class="card p-6">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold text-slate-950">{{ __('Recent orders') }}</h2>

@@ -16,6 +16,10 @@
         <div role="alert" class="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
 
+    <div class="mt-8">
+        <x-order-tracking-timeline :order="$order" />
+    </div>
+
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.5fr_0.8fr]">
         <section class="overflow-hidden card" aria-label="{{ __('Order items') }}">
             <ul class="divide-y divide-slate-100">

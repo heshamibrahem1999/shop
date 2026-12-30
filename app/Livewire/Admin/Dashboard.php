@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Application\Reports\MarketplaceStatsService;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Ordering\Enums\OrderStatus;
@@ -62,6 +63,7 @@ final class Dashboard extends Component
             'ordersTotal' => (int) $orderCounts->sum(),
             'usersTotal' => User::query()->count(),
             'revenueByCurrency' => $revenueByCurrency,
+            'stats' => app(MarketplaceStatsService::class)->dailySeries(),
             'recentOrders' => Order::query()
                 ->with(['user', 'vendor', 'items'])
                 ->latest()

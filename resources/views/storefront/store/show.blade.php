@@ -55,6 +55,18 @@
             </div>
         </section>
 
+        @if ($vendor->isOnVacation())
+            <div role="status" class="mt-6 rounded-3xl border border-sky-200 bg-sky-50 p-6">
+                <h2 class="text-lg font-bold text-sky-950">{{ __('This store is on a break') }}</h2>
+                <p class="mt-1 text-sm leading-6 text-sky-900">
+                    {{ $vendor->vacation_message ?: __('The store has paused selling for a while. Products will be back here when it reopens.') }}
+                    @if ($vendor->vacation_until)
+                        {{ __('Expected back on :date.', ['date' => $vendor->vacation_until->translatedFormat('M j, Y')]) }}
+                    @endif
+                </p>
+            </div>
+        @endif
+
         <section class="shop-section" aria-labelledby="store-products-title">
             <x-storefront.section-heading :title="__('Products from :name', ['name' => $vendor->name])" id="store-products-title" />
             <p class="-mt-2 mb-5 text-sm text-slate-600">
@@ -65,8 +77,14 @@
 
             @if ($products->isEmpty())
                 <div class="empty-state">
-                    <p class="text-lg font-bold text-slate-950">{{ __('No products here match your search yet.') }}</p>
-                    <a href="{{ route('store.show', ['slug' => $vendor->slug]) }}" class="btn btn-primary mt-6">See everything from {{ $vendor->name }}</a>
+                    @if ($vendor->isOnVacation())
+                        <p class="text-lg font-bold text-slate-950">{{ __('Nothing to order here right now.') }}</p>
+                        <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{{ __('Browse other stores in the meantime — this one will be back.') }}</p>
+                        <a href="{{ route('products.index') }}" class="btn btn-primary mt-6">{{ __('Browse all products') }}</a>
+                    @else
+                        <p class="text-lg font-bold text-slate-950">{{ __('No products here match your search yet.') }}</p>
+                        <a href="{{ route('store.show', ['slug' => $vendor->slug]) }}" class="btn btn-primary mt-6">See everything from {{ $vendor->name }}</a>
+                    @endif
                 </div>
             @else
                 <div class="shop-product-grid shop-product-grid--four">

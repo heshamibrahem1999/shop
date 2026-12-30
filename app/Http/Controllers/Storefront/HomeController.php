@@ -13,7 +13,9 @@ use App\Domain\Sellers\Models\Vendor;
 use App\Support\Seo\SeoData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Carbon;
 
 class HomeController extends Controller
 {
@@ -36,10 +38,13 @@ class HomeController extends Controller
             ->withAvg('visibleReviews', 'rating')
             ->withCount('visibleReviews');
 
-        // Public sections are shared by every visitor, so they are
-        // cached together; recently-viewed and recommendations stay
-        // per-shopper and are never cached.
-        $sections = $cache->remember('homepage.sections', 300, function () use ($visibleProducts): array {
+        // Public sections are shared by every visitor, so which rows
+        // they show is cached together; recently-viewed and
+        // recommendations stay per-shopper and are never cached. Only
+        // ids go into the cache — model objects do not survive
+        // unserializing from the database/file cache stores — and the
+        // rows are rehydrated below in their cached order.
+        $sectionIds = $cache->remember('homepage.sections', 300, function () use ($visibleProducts): array {
             $flashDeals = $visibleProducts()
                 ->withActiveFlashDeal()
                 ->orderBy('deal_ends_at')
@@ -47,35 +52,69 @@ class HomeController extends Controller
                 ->get();
 
             return [
-                'categories' => Category::query()
+                'category_ids' => Category::query()
                     ->active()
                     ->orderBy('sort_order')
                     ->orderBy('name')
-                    ->get(),
-                'flashDeals' => $flashDeals,
-                'flashDealsEndAt' => $flashDeals->min('deal_ends_at'),
-                'trendingProducts' => $visibleProducts()
+                    ->pluck('id')
+                    ->all(),
+                'flash_deal_ids' => $flashDeals->pluck('id')->all(),
+                'flash_deals_end_at' => $flashDeals->min('deal_ends_at')?->toIso8601String(),
+                'trending_product_ids' => $visibleProducts()
                     ->orderByDesc('stock_quantity')
                     ->latest()
                     ->limit(4)
-                    ->get(),
-                'newArrivals' => $visibleProducts()
+                    ->pluck('products.id')
+                    ->all(),
+                'new_arrival_ids' => $visibleProducts()
                     ->latest()
                     ->limit(4)
-                    ->get(),
-                'featuredProducts' => $visibleProducts()
+                    ->pluck('products.id')
+                    ->all(),
+                'featured_product_ids' => $visibleProducts()
                     ->latest()
                     ->limit(6)
-                    ->get(),
-                'vendors' => Vendor::query()
+                    ->pluck('products.id')
+                    ->all(),
+                'vendor_ids' => Vendor::query()
                     ->where('status', VendorStatus::Active->value)
                     ->withCount(['products' => fn (Builder $query) => $query->where('status', ProductStatus::Active->value)])
                     ->orderByDesc('products_count')
                     ->orderBy('name')
                     ->limit(4)
-                    ->get(),
+                    ->pluck('id')
+                    ->all(),
             ];
         });
+
+        $productsByIds = function (array $ids) use ($visibleProducts): EloquentCollection {
+            if ($ids === []) {
+                return new EloquentCollection;
+            }
+
+            $order = array_flip($ids);
+
+            return $visibleProducts()
+                ->whereIn('products.id', $ids)
+                ->get()
+                ->sortBy(fn (Product $product): int => $order[$product->getKey()])
+                ->values();
+        };
+
+        $categoryOrder = array_flip($sectionIds['category_ids']);
+        $categories = Category::query()
+            ->whereIn('id', $sectionIds['category_ids'])
+            ->get()
+            ->sortBy(fn (Category $category): int => $categoryOrder[$category->getKey()])
+            ->values();
+
+        $vendorOrder = array_flip($sectionIds['vendor_ids']);
+        $vendors = Vendor::query()
+            ->whereIn('id', $sectionIds['vendor_ids'])
+            ->withCount(['products' => fn (Builder $query) => $query->where('status', ProductStatus::Active->value)])
+            ->get()
+            ->sortBy(fn (Vendor $vendor): int => $vendorOrder[$vendor->getKey()])
+            ->values();
 
         return view('storefront.home', [
             'seo' => SeoData::make(
@@ -83,7 +122,15 @@ class HomeController extends Controller
                 jsonLd: [SeoData::organization()],
             ),
             'homepage' => $homepage,
-            ...$sections,
+            'categories' => $categories,
+            'flashDeals' => $productsByIds($sectionIds['flash_deal_ids']),
+            'flashDealsEndAt' => $sectionIds['flash_deals_end_at']
+                ? Carbon::parse($sectionIds['flash_deals_end_at'])
+                : null,
+            'trendingProducts' => $productsByIds($sectionIds['trending_product_ids']),
+            'newArrivals' => $productsByIds($sectionIds['new_arrival_ids']),
+            'featuredProducts' => $productsByIds($sectionIds['featured_product_ids']),
+            'vendors' => $vendors,
             'recentlyViewedProducts' => $recentlyViewed->products(),
             'recommendedProducts' => $recommendations->forShopper(),
         ]);

@@ -222,7 +222,7 @@
                         </div>
                     @endif
                     @foreach (collect($shippingPreview)->where('currency', $currency) as $shippingLine)
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-3">
                             <dt class="text-slate-500">Shipping · {{ $shippingLine['vendor_name'] }}{{ $shippingLine['zone_name'] ? ' ('.$shippingLine['zone_name'].')' : '' }}</dt>
                             <dd class="font-semibold {{ $shippingLine['fee_minor'] === 0 ? 'text-emerald-700' : 'text-slate-950' }}">{{ $shippingLine['fee_minor'] === 0 ? 'Free' : \App\Support\Money\MoneyFormatter::formatMinor($shippingLine['fee_minor'], $currency) }}</dd>
                         </div>
