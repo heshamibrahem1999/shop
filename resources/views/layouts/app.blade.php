@@ -24,6 +24,11 @@
                     <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-orange-500 px-1.5 py-0.5 text-xs font-bold text-white">{{ app(\App\Application\Ordering\CartService::class)->count() }}</span>
                 </a>
                 @auth
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="text-slate-600 transition hover:text-slate-950">
+                            Admin
+                        </a>
+                    @endif
                     @if (auth()->user()->isSeller())
                         <a href="{{ route('vendor.index') }}" class="text-slate-600 transition hover:text-slate-950">
                             My stores

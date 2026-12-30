@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Livewire\Admin\Orders;
+
+use App\Application\Ordering\UpdateOrderStatusAction;
+use App\Domain\Ordering\Enums\OrderStatus;
+use App\Domain\Ordering\Models\Order;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+#[Title('Admin order details')]
+final class Show extends Component
+{
+    public Order $order;
+
+    public function mount(Order $order): void
+    {
+        $this->order = $order->load(['user', 'vendor', 'items']);
+    }
+
+    /**
+     * Administrators may move an order along the same transitions the
+     * store can, for example when a store cannot act. Invalid jumps are
+     * rejected by the shared action, which also restocks on cancel.
+     */
+    public function updateStatus(string $status): void
+    {
+        $next = OrderStatus::tryFrom($status);
+
+        abort_if($next === null, 422);
+
+        $this->order = app(UpdateOrderStatusAction::class)->execute($this->order, $next);
+
+        session()->flash('status', 'Order '.$this->order->reference().' is now '.$next->label().'.');
+    }
+
+    public function render(): View
+    {
+        return view('livewire.admin.orders.show', [
+            'order' => $this->order->fresh(['user', 'vendor', 'items']),
+        ]);
+    }
+}

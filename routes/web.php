@@ -4,6 +4,13 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductController;
+use App\Livewire\Admin\Categories\CategoryForm;
+use App\Livewire\Admin\Categories\Index as AdminCategories;
+use App\Livewire\Admin\Dashboard as AdminDashboard;
+use App\Livewire\Admin\Orders\Index as AdminOrders;
+use App\Livewire\Admin\Orders\Show as AdminOrderShow;
+use App\Livewire\Admin\Products\Index as AdminProducts;
+use App\Livewire\Admin\Vendors\Index as AdminVendors;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -69,4 +76,18 @@ Route::middleware(['auth', 'verified', 'seller'])
         Route::get('/{vendor}/products/{product}/edit', ProductForm::class)->name('products.edit');
         Route::get('/{vendor}/orders', VendorOrders::class)->name('orders.index');
         Route::get('/{vendor}/orders/{order}', VendorOrderShow::class)->name('orders.show');
+    });
+
+Route::middleware(['auth', 'verified', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('/', AdminDashboard::class)->name('dashboard');
+        Route::get('/vendors', AdminVendors::class)->name('vendors.index');
+        Route::get('/products', AdminProducts::class)->name('products.index');
+        Route::get('/categories', AdminCategories::class)->name('categories.index');
+        Route::get('/categories/create', CategoryForm::class)->name('categories.create');
+        Route::get('/categories/{category}/edit', CategoryForm::class)->name('categories.edit');
+        Route::get('/orders', AdminOrders::class)->name('orders.index');
+        Route::get('/orders/{order}', AdminOrderShow::class)->name('orders.show');
     });

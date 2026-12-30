@@ -40,6 +40,17 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        // Marketplace administrator for the admin panel.
+        $admin = User::query()->updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Shop Admin',
+                'password' => Hash::make('password'),
+                'account_type' => AccountType::Buyer,
+            ],
+        );
+        $admin->forceFill(['is_admin' => true, 'email_verified_at' => now()])->save();
+
         $seller->forceFill(['email_verified_at' => now()])->save();
         $buyer->forceFill(['email_verified_at' => now()])->save();
 

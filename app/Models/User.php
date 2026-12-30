@@ -23,6 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property AccountType $account_type
+ * @property bool $is_admin
  */
 #[Fillable(['name', 'email', 'password', 'account_type'])]
 #[Hidden(['password', 'remember_token'])]
@@ -41,12 +42,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->account_type === AccountType::Seller;
     }
 
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_admin;
+    }
+
     /**
      * Where this account lands after signing in when no intended
      * destination was stored.
      */
     public function homeRoute(): string
     {
+        if ($this->isAdmin()) {
+            return route('admin.dashboard');
+        }
+
         return $this->isSeller() ? route('vendor.index') : route('home');
     }
 
@@ -87,6 +97,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'account_type' => AccountType::class,
+            'is_admin' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
