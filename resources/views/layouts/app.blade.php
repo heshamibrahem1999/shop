@@ -8,6 +8,7 @@
 
     <title>{{ $seo['title'] ?? $title ?? config('app.name', 'Shop') }}</title>
     @include('layouts.partials.seo')
+    @include('layouts.partials.pwa')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles

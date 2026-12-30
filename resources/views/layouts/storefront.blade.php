@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#047857">
     <title>@yield('title', __('Shop — Everything you love'))</title>
     @include('layouts.partials.seo')
+    @include('layouts.partials.pwa')
 
     {{-- Instrument Sans is self-hosted through Vite; no external font requests. --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])

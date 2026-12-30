@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Application\Storefront\RecentlyViewedService;
 use App\Application\Storefront\RecommendationService;
+use App\Domain\Analytics\Models\SearchLog;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Sellers\Enums\VendorStatus;
@@ -91,6 +92,14 @@ class ProductController extends Controller
             })
             ->paginate(12)
             ->withQueryString();
+
+        if ($search !== '') {
+            SearchLog::query()->create([
+                'term' => mb_strtolower($search),
+                'results_count' => $products->total(),
+                'user_id' => $request->user()?->getKey(),
+            ]);
+        }
 
         return view('storefront.products.index', [
             'seo' => SeoData::make(

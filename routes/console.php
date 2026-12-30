@@ -36,6 +36,10 @@ Schedule::call(function (): void {
         ->each(fn (Cart $cart) => $cart->delete());
 })->weekly()->name('prune-abandoned-carts')->withoutOverlapping();
 
+// Remind shoppers about carts left idle for over a day (once per
+// cart state, opt-out respected by the command itself).
+Schedule::command('shop:send-cart-reminders')->hourly()->withoutOverlapping();
+
 // Keep the sitemap cache warm for crawlers.
 Schedule::command('shop:warm-sitemap')->daily()->withoutOverlapping();
 

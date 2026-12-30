@@ -36,6 +36,8 @@ final class SecurityHeaders
             "font-src 'self' data:",
             "img-src 'self' data: blob:",
             "connect-src 'self'",
+            "worker-src 'self'",
+            "manifest-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

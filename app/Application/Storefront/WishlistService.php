@@ -30,6 +30,8 @@ final class WishlistService
         WishlistItem::query()->create([
             'user_id' => $user->getKey(),
             'product_id' => $product->getKey(),
+            // Remember the price so a later drop can be alerted.
+            'price_at_add_minor' => $product->effectivePriceMinor(),
         ]);
 
         return true;

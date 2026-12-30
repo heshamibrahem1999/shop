@@ -101,6 +101,8 @@
 
         <livewire:storefront.product-reviews :product="$product" :key="'reviews-'.$product->public_id" />
 
+        <livewire:storefront.product-questions :product="$product" :key="'questions-'.$product->public_id" />
+
         @if ($relatedProducts->isNotEmpty())
             <section class="shop-section" aria-labelledby="related-title">
                 <x-storefront.section-heading title="{{ __('You may also like') }}" id="related-title" :href="route('products.index', ['category' => $product->category->slug])" />

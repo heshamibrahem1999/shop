@@ -9,6 +9,8 @@
         ['admin.coupons.index', 'Coupons'],
         ['admin.payouts.index', 'Payouts'],
         ['admin.gift-cards.index', 'Gift cards'],
+        ['admin.questions.index', 'Questions'],
+        ['admin.search-analytics.index', 'Search analytics'],
         ['admin.returns.index', 'Returns'],
         ['admin.audit.index', 'Audit log'],
         ['admin.search.index', 'Search'],

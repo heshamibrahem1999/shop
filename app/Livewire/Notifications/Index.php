@@ -25,6 +25,18 @@ final class Index extends Component
         $notification?->markAsRead();
     }
 
+    public function toggleCartReminders(): void
+    {
+        $user = $this->user();
+        $user->forceFill([
+            'cart_reminders_opt_out' => ! $user->cart_reminders_opt_out,
+        ])->save();
+
+        session()->flash('status', $user->cart_reminders_opt_out
+            ? __('Cart reminders are off.')
+            : __('Cart reminders are on.'));
+    }
+
     public function markAllRead(): void
     {
         $this->user()->unreadNotifications->markAsRead();
@@ -37,6 +49,7 @@ final class Index extends Component
         return view('livewire.notifications.index', [
             'notifications' => $user->notifications()->latest()->paginate(20),
             'unreadCount' => $user->unreadNotifications()->count(),
+            'cartRemindersOptOut' => (bool) $user->cart_reminders_opt_out,
         ]);
     }
 

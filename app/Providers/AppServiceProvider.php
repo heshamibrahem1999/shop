@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Application\Storefront\PriceDropService;
 use App\Application\Storefront\StorefrontCache;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
@@ -51,5 +52,9 @@ class AppServiceProvider extends ServiceProvider
             $model::saved($flushStorefront);
             $model::deleted($flushStorefront);
         }
+
+        // Saved-item price drops: checked whenever a product is
+        // saved (price edits, flash deals starting, and so on).
+        Product::saved(fn (Product $product) => app(PriceDropService::class)->checkProduct($product));
     }
 }

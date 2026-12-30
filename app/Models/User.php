@@ -141,6 +141,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'account_type' => AccountType::class,
             'is_admin' => 'boolean',
+            'cart_reminders_opt_out' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];

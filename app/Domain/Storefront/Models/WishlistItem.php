@@ -8,9 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'product_id'])]
+#[Fillable(['user_id', 'product_id', 'price_at_add_minor'])]
 class WishlistItem extends Model
 {
+    protected function casts(): array
+    {
+        return ['price_at_add_minor' => 'integer'];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

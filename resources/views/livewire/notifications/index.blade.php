@@ -10,6 +10,20 @@
         @endif
     </div>
 
+    <section class="card mt-8 flex flex-wrap items-center justify-between gap-3 p-5">
+        <div>
+            <h2 class="font-semibold text-slate-950">{{ __('Cart reminders') }}</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                {{ $cartRemindersOptOut
+                    ? __('Reminders about items left in your cart are off.')
+                    : __('We remind you once if items sit in your cart for over a day.') }}
+            </p>
+        </div>
+        <button type="button" wire:click="toggleCartReminders" class="btn btn-secondary">
+            {{ $cartRemindersOptOut ? __('Turn reminders on') : __('Turn reminders off') }}
+        </button>
+    </section>
+
     @if ($notifications->isEmpty())
         <section class="empty-state mt-10">
             <h2 class="text-lg font-semibold text-slate-950">{{ __('No notifications yet') }}</h2>

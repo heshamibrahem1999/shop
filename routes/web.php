@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Orders\InvoiceController;
+use App\Http\Controllers\Pwa\PwaController;
 use App\Http\Controllers\Seo\SitemapController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductController;
@@ -20,9 +21,11 @@ use App\Livewire\Admin\Orders\Index as AdminOrders;
 use App\Livewire\Admin\Orders\Show as AdminOrderShow;
 use App\Livewire\Admin\Payouts\Index as AdminPayouts;
 use App\Livewire\Admin\Products\Index as AdminProducts;
+use App\Livewire\Admin\Questions\Index as AdminQuestions;
 use App\Livewire\Admin\Returns\Index as AdminReturns;
 use App\Livewire\Admin\Reviews\Index as AdminReviews;
 use App\Livewire\Admin\Search\Index as AdminSearch;
+use App\Livewire\Admin\SearchAnalytics\Index as AdminSearchAnalytics;
 use App\Livewire\Admin\Vendors\Index as AdminVendors;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -55,6 +58,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.service-worker');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 Route::post('/locale/{locale}', [LocaleController::class, 'update'])->name('locale.update');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/search/suggestions', [ProductController::class, 'suggestions'])
@@ -146,4 +152,6 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/coupons/{coupon}/edit', CouponForm::class)->name('coupons.edit');
         Route::get('/payouts', AdminPayouts::class)->name('payouts.index');
         Route::get('/gift-cards', AdminGiftCards::class)->name('gift-cards.index');
+        Route::get('/questions', AdminQuestions::class)->name('questions.index');
+        Route::get('/search-analytics', AdminSearchAnalytics::class)->name('search-analytics.index');
     });
