@@ -31,6 +31,7 @@ use App\Livewire\Vendor\Orders\Show as VendorOrderShow;
 use App\Livewire\Vendor\Products\Index as VendorProducts;
 use App\Livewire\Vendor\Products\ProductForm;
 use App\Livewire\Vendor\Reviews\Index as VendorReviews;
+use App\Livewire\Vendor\Team\Index as VendorTeam;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'verified', 'seller'])
         Route::get('/{vendor}/orders', VendorOrders::class)->name('orders.index');
         Route::get('/{vendor}/orders/{order}', VendorOrderShow::class)->name('orders.show');
         Route::get('/{vendor}/reviews', VendorReviews::class)->name('reviews.index');
+        Route::get('/{vendor}/team', VendorTeam::class)->name('team.index');
     });
 
 Route::middleware(['auth', 'verified', 'admin'])

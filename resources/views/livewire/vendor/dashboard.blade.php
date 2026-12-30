@@ -130,9 +130,13 @@
                 <p class="font-semibold text-slate-800">Reviews</p>
                 <p class="mt-1 text-xs leading-5 text-slate-500">What buyers said after receiving your products.</p>
             </a>
+            <a href="{{ route('vendor.team.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+                <p class="font-semibold text-slate-800">Team settings</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Invite teammates and manage their roles and access.</p>
+                <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->active_members_count }} active</span>
+            </a>
             @foreach ([
                 ['Inventory', 'Stock quantities are set on each product.'],
-                ['Team settings', 'Invitations and role management are a separate upcoming module.'],
             ] as $tool)
                 <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <p class="font-semibold text-slate-800">{{ $tool[0] }}</p>

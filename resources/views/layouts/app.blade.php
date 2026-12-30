@@ -29,7 +29,7 @@
                             Admin
                         </a>
                     @endif
-                    @if (auth()->user()->isSeller())
+                    @if (auth()->user()->isSeller() || auth()->user()->hasActiveVendorMembership())
                         <a href="{{ route('vendor.index') }}" class="text-slate-600 transition hover:text-slate-950">
                             My stores
                         </a>

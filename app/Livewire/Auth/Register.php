@@ -5,7 +5,9 @@ namespace App\Livewire\Auth;
 use App\Application\Ordering\CartService;
 use App\Application\Sellers\Actions\CreateVendorAction;
 use App\Application\Sellers\DTOs\CreateVendorData;
+use App\Application\Sellers\VendorTeamService;
 use App\Domain\Identity\Enums\AccountType;
+use App\Domain\Sellers\Models\VendorTeamInvitation;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\View\View;
@@ -48,6 +50,20 @@ final class Register extends Component
     {
         if ($request->query('type') === AccountType::Seller->value) {
             $this->account_type = AccountType::Seller->value;
+        }
+
+        // Team invitation links prefill the invited email address.
+        $inviteToken = $request->query('invite');
+
+        if (is_string($inviteToken) && $inviteToken !== '') {
+            $invitation = VendorTeamInvitation::query()
+                ->where('token_hash', hash('sha256', $inviteToken))
+                ->pending()
+                ->first();
+
+            if ($invitation !== null) {
+                $this->email = $invitation->email;
+            }
         }
     }
 
@@ -125,6 +141,10 @@ final class Register extends Component
 
             return [$user, $vendor];
         });
+
+        // Join any store teams that invited this email address. The
+        // workspace itself opens after email verification.
+        app(VendorTeamService::class)->applyPendingInvitations($user);
 
         event(new Registered($user));
 

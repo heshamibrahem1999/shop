@@ -10,8 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 final class EnsureSellerAccount
 {
     /**
-     * The seller workspace is only for seller accounts. Buyer accounts shop
-     * on the storefront and never enter vendor management screens.
+     * The seller workspace is for seller accounts and for team members
+     * invited into a store from a buyer account. Everyone else shops on
+     * the storefront; per-store policies still gate each screen.
      *
      * @param  Closure(Request): Response  $next
      */
@@ -19,7 +20,11 @@ final class EnsureSellerAccount
     {
         $user = $request->user();
 
-        abort_unless($user instanceof User && $user->isSeller(), 403, 'This area is for seller accounts.');
+        abort_unless(
+            $user instanceof User && ($user->isSeller() || $user->hasActiveVendorMembership()),
+            403,
+            'This area is for seller accounts.',
+        );
 
         return $next($request);
     }

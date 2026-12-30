@@ -8,6 +8,7 @@ use App\Domain\Ordering\Models\Cart;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Promotions\Models\CouponUsage;
 use App\Domain\Reviews\Models\ProductReview;
+use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Models\VendorMembership;
 use Database\Factories\UserFactory;
@@ -60,6 +61,17 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return $this->isSeller() ? route('vendor.index') : route('home');
+    }
+
+    /**
+     * Team members invited from a buyer account keep that account type
+     * but still need the store workspace.
+     */
+    public function hasActiveVendorMembership(): bool
+    {
+        return $this->vendorMemberships()
+            ->where('status', VendorMembershipStatus::Active->value)
+            ->exists();
     }
 
     public function vendorMemberships(): HasMany

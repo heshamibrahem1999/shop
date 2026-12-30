@@ -4,6 +4,7 @@ namespace App\Livewire\Vendor;
 
 use App\Application\Sellers\Actions\CreateVendorAction;
 use App\Application\Sellers\DTOs\CreateVendorData;
+use App\Domain\Identity\Enums\AccountType;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -73,6 +74,10 @@ final class Create extends Component
         $owner = Auth::user();
 
         abort_unless($owner instanceof User, 403);
+
+        if (! $owner->isSeller()) {
+            $owner->forceFill(['account_type' => AccountType::Seller])->save();
+        }
 
         $vendor = app(CreateVendorAction::class)->execute(
             $owner,
