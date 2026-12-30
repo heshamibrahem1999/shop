@@ -23,7 +23,7 @@
                     <li wire:key="order-item-{{ $item->getKey() }}" class="flex items-start justify-between gap-3 p-5">
                         <div>
                             <p class="font-semibold text-slate-950">{{ $item->product_name }}</p>
-                            <p class="mt-1 text-sm text-slate-500">{{ $item->formattedUnitPrice() }} × {{ $item->quantity }}@if ($item->product_sku) · SKU {{ $item->product_sku }}@endif</p>
+                            <p class="mt-1 text-sm text-slate-500">{{ $item->formattedUnitPrice() }} × {{ $item->quantity }}@if ($item->variant_label) · {{ $item->variant_label }}@endif@if ($item->product_sku) · SKU {{ $item->product_sku }}@endif</p>
                         </div>
                         <p class="font-bold text-slate-950">{{ $item->formattedLineTotal() }}</p>
                     </li>

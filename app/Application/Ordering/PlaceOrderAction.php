@@ -2,10 +2,12 @@
 
 namespace App\Application\Ordering;
 
+use App\Application\Catalog\InventoryService;
 use App\Application\Promotions\CouponService;
 use App\Application\Sellers\VendorMemberNotifier;
 use App\Application\Shipping\ShippingService;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Enums\PaymentMethod;
@@ -35,6 +37,7 @@ final class PlaceOrderAction
         private readonly CouponService $coupons,
         private readonly VendorMemberNotifier $memberNotifier,
         private readonly ShippingService $shipping,
+        private readonly InventoryService $inventory,
     ) {}
 
     /**
@@ -70,7 +73,14 @@ final class PlaceOrderAction
                 ->get()
                 ->keyBy('id');
 
-            $freshLines = $lines->map(function (CartLine $line) use ($products): CartLine {
+            $variants = ProductVariant::query()
+                ->whereIn('id', $lines->map(fn (CartLine $line): ?int => $line->variant?->getKey())->filter())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $freshLines = $lines->map(function (CartLine $line) use ($products, $variants): CartLine {
                 $product = $products->get($line->product->getKey());
 
                 if ($product === null) {
@@ -90,21 +100,61 @@ final class PlaceOrderAction
                     ]);
                 }
 
-                return new CartLine($product, $line->quantity);
+                $variant = null;
+
+                if ($line->variant !== null) {
+                    $variant = $variants->get($line->variant->getKey());
+
+                    if ($variant === null || ! $variant->is_active || $variant->product_id !== $product->getKey()) {
+                        throw ValidationException::withMessages([
+                            'cart' => __('That option is no longer available for :name.', ['name' => $product->name]),
+                        ]);
+                    }
+
+                    $variant->setRelation('product', $product);
+                    $variant->load('optionValues.group');
+                } elseif ($product->hasVariants()) {
+                    throw ValidationException::withMessages([
+                        'cart' => __('Choose the options for :name first.', ['name' => $product->name]),
+                    ]);
+                }
+
+                return new CartLine($product, $line->quantity, $variant);
             });
 
             foreach ($freshLines as $line) {
-                $reserved = Product::query()
-                    ->whereKey($line->product->getKey())
-                    ->where('stock_quantity', '>=', $line->quantity)
-                    ->decrement('stock_quantity', $line->quantity);
+                if ($line->variant !== null) {
+                    $reserved = ProductVariant::query()
+                        ->whereKey($line->variant->getKey())
+                        ->where('stock_quantity', '>=', $line->quantity)
+                        ->decrement('stock_quantity', $line->quantity);
 
-                if ($reserved !== 1) {
-                    throw new InsufficientStockException(
-                        $line->product->name,
-                        (int) $line->product->stock_quantity,
-                    );
+                    if ($reserved !== 1) {
+                        throw new InsufficientStockException(
+                            $line->product->name.' ('.$line->variantLabel().')',
+                            (int) $line->variant->stock_quantity,
+                        );
+                    }
+                } else {
+                    $reserved = Product::query()
+                        ->whereKey($line->product->getKey())
+                        ->where('stock_quantity', '>=', $line->quantity)
+                        ->decrement('stock_quantity', $line->quantity);
+
+                    if ($reserved !== 1) {
+                        throw new InsufficientStockException(
+                            $line->product->name,
+                            (int) $line->product->stock_quantity,
+                        );
+                    }
                 }
+            }
+
+            // Variant stock changed, so mirror the new totals onto
+            // the product rows before anything reads them.
+            foreach ($freshLines->filter(fn (CartLine $line): bool => $line->variant !== null)
+                ->unique(fn (CartLine $line): int => $line->product->getKey()) as $line) {
+                $this->inventory->syncProductStock($line->product);
             }
 
             $groups = $freshLines
@@ -178,9 +228,11 @@ final class PlaceOrderAction
                     foreach ($vendorLines as $line) {
                         $order->items()->create([
                             'product_id' => $line->product->getKey(),
+                            'product_variant_id' => $line->variant?->getKey(),
                             'product_name' => $line->product->name,
-                            'product_sku' => $line->product->sku,
-                            'unit_price_minor' => $line->product->effectivePriceMinor(),
+                            'product_sku' => $line->variant?->sku ?: $line->product->sku,
+                            'variant_label' => $line->variantLabel(),
+                            'unit_price_minor' => $line->unitPriceMinor(),
                             'quantity' => $line->quantity,
                             'line_total_minor' => $line->lineTotalMinor(),
                         ]);
@@ -189,6 +241,28 @@ final class PlaceOrderAction
                     return $order->load(['items', 'vendor']);
                 })
                 ->values();
+
+            // Stock ledger: one entry per line, tied to the order
+            // that took the units.
+            $orderByGroup = $orders->keyBy(
+                fn (Order $order): string => $order->vendor_id.'|'.$order->currency,
+            );
+
+            foreach ($freshLines as $line) {
+                $stockAfter = $line->variant !== null
+                    ? (int) ProductVariant::query()->whereKey($line->variant->getKey())->value('stock_quantity')
+                    : (int) Product::query()->whereKey($line->product->getKey())->value('stock_quantity');
+
+                $this->inventory->record(
+                    $line->product,
+                    $line->variant,
+                    'order',
+                    -$line->quantity,
+                    $stockAfter,
+                    $user,
+                    $orderByGroup->get($line->product->vendor_id.'|'.$line->product->currency),
+                );
+            }
 
             if ($coupon !== null) {
                 $discountedOrders = $orders->filter(
@@ -210,10 +284,11 @@ final class PlaceOrderAction
             // until it has been restocked above it.
             $lowStockAlerts = [];
 
-            foreach ($freshLines as $line) {
+            foreach ($freshLines->groupBy(fn (CartLine $line): int => $line->product->getKey()) as $productLines) {
+                $line = $productLines->first();
                 $threshold = $line->product->effectiveLowStockThreshold();
                 $stockBefore = (int) $line->product->stock_quantity;
-                $stockAfter = $stockBefore - $line->quantity;
+                $stockAfter = $stockBefore - (int) $productLines->sum('quantity');
 
                 if ($stockBefore > $threshold && $stockAfter <= $threshold) {
                     $product = clone $line->product;

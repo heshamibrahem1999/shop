@@ -2,7 +2,9 @@
 
 namespace App\Application\Returns;
 
+use App\Application\Catalog\InventoryService;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Returns\Enums\ReturnStatus;
@@ -19,6 +21,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class OrderReturnService
 {
+    public function __construct(private readonly InventoryService $inventory) {}
+
     /**
      * Quantities of each order item that can still be returned: what was
      * delivered minus what earlier live return requests already cover.
@@ -131,6 +135,7 @@ final class OrderReturnService
                 $return->items()->create([
                     'order_item_id' => $item->getKey(),
                     'product_id' => $item->product_id,
+                    'product_variant_id' => $item->product_variant_id,
                     'product_name' => $item->product_name,
                     'unit_price_minor' => $item->unit_price_minor,
                     'quantity' => $quantity,
@@ -171,9 +176,21 @@ final class OrderReturnService
 
             foreach ($return->items()->where('restocked', false)->get() as $item) {
                 if ($item->product_id !== null) {
-                    Product::query()
-                        ->whereKey($item->product_id)
-                        ->increment('stock_quantity', $item->quantity);
+                    $product = Product::query()->find($item->product_id);
+
+                    if ($product !== null) {
+                        $variant = $item->product_variant_id !== null
+                            ? ProductVariant::query()->find($item->product_variant_id)
+                            : null;
+
+                        $this->inventory->restock(
+                            $product,
+                            $variant,
+                            $item->quantity,
+                            'return',
+                            $return->order,
+                        );
+                    }
                 }
 
                 $item->forceFill(['restocked' => true])->save();

@@ -110,6 +110,40 @@ class Product extends Model implements HasMedia
         return $this->hasMany(WishlistItem::class);
     }
 
+    public function optionGroups(): HasMany
+    {
+        return $this->hasMany(ProductOptionGroup::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function activeVariants(): HasMany
+    {
+        return $this->variants()->where('is_active', true);
+    }
+
+    /**
+     * True when shoppers must pick options (size, color, ...) before
+     * buying: at least one active variant exists.
+     */
+    public function hasVariants(): bool
+    {
+        if ($this->relationLoaded('activeVariants')) {
+            return $this->activeVariants->isNotEmpty();
+        }
+
+        if ($this->relationLoaded('variants')) {
+            return $this->variants->contains(fn (ProductVariant $variant): bool => $variant->is_active);
+        }
+
+        return $this->activeVariants()->exists();
+    }
+
     /**
      * Average of visible ratings, or null when nobody has reviewed yet.
      * Uses the withAvg aggregate when the listing query loaded it.

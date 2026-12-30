@@ -3,6 +3,7 @@
 namespace App\Domain\Ordering\Models;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Support\Money\MoneyFormatter;
 use Brick\Money\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,8 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'order_id',
     'product_id',
+    'product_variant_id',
     'product_name',
     'product_sku',
+    'variant_label',
     'unit_price_minor',
     'quantity',
     'line_total_minor',
@@ -37,6 +40,11 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
     }
 
     public function unitPrice(): Money

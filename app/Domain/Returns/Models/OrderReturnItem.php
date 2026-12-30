@@ -3,6 +3,7 @@
 namespace App\Domain\Returns\Models;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Ordering\Models\OrderItem;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'order_return_id',
     'order_item_id',
     'product_id',
+    'product_variant_id',
     'product_name',
     'unit_price_minor',
     'quantity',
@@ -43,5 +45,10 @@ class OrderReturnItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
     }
 }

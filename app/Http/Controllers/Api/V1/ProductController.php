@@ -71,7 +71,7 @@ class ProductController extends Controller
     {
         $model = Product::query()
             ->publiclyVisible()
-            ->with(['vendor', 'category', 'media'])
+            ->with(['vendor', 'category', 'media', 'optionGroups.values', 'activeVariants.optionValues.group', 'activeVariants.product'])
             ->withAvg('visibleReviews', 'rating')
             ->withCount('visibleReviews')
             ->where(fn (Builder $query) => $query

@@ -37,6 +37,27 @@ class ProductResource extends JsonResource
                 'vendorSlug' => $this->vendor->slug,
                 'productSlug' => $this->slug,
             ]),
+            'has_variants' => $this->hasVariants(),
+            'option_groups' => $this->whenLoaded('optionGroups', fn () => $this->optionGroups->map(fn ($group): array => [
+                'id' => $group->getKey(),
+                'name' => $group->name,
+                'values' => $group->values->map(fn ($value): array => [
+                    'id' => $value->getKey(),
+                    'value' => $value->value,
+                ])->all(),
+            ])->all()),
+            'variants' => $this->whenLoaded('activeVariants', fn () => $this->activeVariants->map(fn ($variant): array => [
+                'id' => $variant->public_id,
+                'sku' => $variant->sku,
+                'label' => $variant->label(),
+                'price_minor' => $variant->effectivePriceMinor(),
+                'regular_price_minor' => $variant->regularPriceMinor(),
+                'price_delta_minor' => (int) $variant->price_delta_minor,
+                'stock_quantity' => $variant->stock_quantity,
+                'in_stock' => $variant->stock_quantity > 0,
+                'image_url' => $variant->imageUrl(),
+                'option_value_ids' => $variant->optionValues->pluck('id')->all(),
+            ])->all()),
             'store' => new StoreResource($this->whenLoaded('vendor')),
             'category' => new CategoryResource($this->whenLoaded('category')),
         ];

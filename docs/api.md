@@ -51,7 +51,10 @@ token used for the request.
   ```
 
 - `GET /api/v1/products/{id-or-slug}` — one product with store,
-  category, rating, image URL/srcset and flash-deal state.
+  category, rating, image URL/srcset and flash-deal state. Products
+  with options also carry `has_variants`, `option_groups` (each with
+  its values) and `variants` (id, SKU, label, price and stock per
+  combination).
 - `GET /api/v1/categories` — active categories with product counts.
 - `GET /api/v1/stores` — active stores, paginated.
 - `GET /api/v1/stores/{id-or-slug}` — one store.
@@ -60,10 +63,13 @@ token used for the request.
 
 - `GET /api/v1/cart` — items, count and totals grouped by currency.
 - `POST /api/v1/cart/items` — `{"product_id": "<ulid-or-slug>",
-  "quantity": 2}`. Stock limits are enforced (`422` when exceeded).
+  "quantity": 2}`. For a product with options, add
+  `"variant_id": "<variant ulid>"` (from the product detail);
+  omitting it is a `422`. Stock limits are enforced per variant.
 - `PATCH /api/v1/cart/items/{product}` — `{"quantity": 3}`
-  (`0` removes the line).
-- `DELETE /api/v1/cart/items/{product}` — remove the line.
+  (`0` removes the line). Include `variant_id` for variant lines.
+- `DELETE /api/v1/cart/items/{product}` — remove the line; pass
+  `?variant_id=<variant ulid>` for a variant line.
 
 Every cart response returns the full updated cart.
 

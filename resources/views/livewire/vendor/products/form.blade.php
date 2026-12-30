@@ -91,6 +91,12 @@
                 <input id="stock_quantity" type="number" min="0" wire:model="stock_quantity" required
                     class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                 @error('stock_quantity') <p class="field-error">{{ $message }}</p> @enderror
+                @if ($product && $product->variants()->exists())
+                    <p class="mt-1.5 text-xs text-slate-500">
+                        {{ __('This product has variants, so stock is managed per variant and this total follows them.') }}
+                        <a href="{{ route('vendor.products.variants', ['vendor' => $vendor->public_id, 'product' => $product->public_id]) }}" class="font-semibold text-brand-800 underline underline-offset-2">{{ __('Manage options') }}</a>
+                    </p>
+                @endif
             </div>
 
             <div>

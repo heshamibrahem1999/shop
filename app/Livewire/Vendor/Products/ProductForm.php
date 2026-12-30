@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Vendor\Products;
 
+use App\Application\Catalog\InventoryService;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
@@ -194,8 +195,31 @@ final class ProductForm extends Component
 
         if ($this->product !== null) {
             Gate::authorize('update', $this->product);
+            $stockBefore = $this->product->stock_quantity;
+            $hasVariants = $this->product->variants()->exists();
+
+            // With variants, stock lives on the variants and the
+            // product row only mirrors their total.
+            if ($hasVariants) {
+                unset($attributes['stock_quantity']);
+            }
+
             $this->product->update($attributes);
             $product = $this->product;
+
+            if (! $hasVariants && $product->stock_quantity !== $stockBefore) {
+                app(InventoryService::class)->record(
+                    $product,
+                    null,
+                    'manual',
+                    $product->stock_quantity - $stockBefore,
+                    $product->stock_quantity,
+                    auth()->user(),
+                    null,
+                    __('Stock updated on the product form'),
+                );
+            }
+
             $message = 'Product updated.';
         } else {
             Gate::authorize('create', [Product::class, $this->vendor]);

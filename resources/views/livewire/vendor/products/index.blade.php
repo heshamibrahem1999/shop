@@ -76,6 +76,9 @@
                         <a href="{{ route('vendor.products.edit', ['vendor' => $vendor->public_id, 'product' => $product->public_id]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                             {{ __('Edit') }}
                         </a>
+                        <a href="{{ route('vendor.products.variants', ['vendor' => $vendor->public_id, 'product' => $product->public_id]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            {{ __('Options') }}
+                        </a>
                         <button
                             type="button"
                             wire:click="delete({{ $product->id }})"

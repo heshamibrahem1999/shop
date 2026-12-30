@@ -43,6 +43,7 @@ class OrderResource extends JsonResource
                 'product_id' => $item->product?->public_id,
                 'name' => $item->product_name,
                 'sku' => $item->product_sku,
+                'variant_label' => $item->variant_label,
                 'quantity' => $item->quantity,
                 'unit_price_minor' => $item->unit_price_minor,
                 'line_total_minor' => $item->line_total_minor,

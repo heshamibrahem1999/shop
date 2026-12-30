@@ -164,6 +164,10 @@
                     <span class="mt-3 inline-flex rounded-full bg-amber-400 px-2 py-1 text-[11px] font-semibold text-slate-950">{{ $lowStockProducts->count() }} low stock</span>
                 @endif
             </a>
+            <a href="{{ route('vendor.inventory.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
+                <p class="font-semibold text-slate-800">{{ __('Inventory') }}</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">{{ __('Stock levels, adjustments with a reason, and the full movement history.') }}</p>
+            </a>
             <a href="{{ route('store.show', ['slug' => $vendor->slug]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
                 <p class="font-semibold text-slate-800">{{ __('Public storefront') }}</p>
                 <p class="mt-1 text-xs leading-5 text-slate-500">{{ __('See your store the way shoppers see it.') }}</p>

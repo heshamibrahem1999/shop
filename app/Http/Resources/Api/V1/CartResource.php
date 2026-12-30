@@ -21,6 +21,13 @@ class CartResource extends JsonResource
         return [
             'items' => $lines->map(fn ($line): array => [
                 'product' => new ProductResource($line->product),
+                'variant' => $line->variant === null ? null : [
+                    'id' => $line->variant->public_id,
+                    'sku' => $line->variant->sku,
+                    'label' => $line->variantLabel(),
+                    'price_minor' => $line->unitPriceMinor(),
+                    'stock_quantity' => $line->variant->stock_quantity,
+                ],
                 'quantity' => $line->quantity,
                 'line_total_minor' => $line->lineTotalMinor(),
                 'available' => $line->isAvailable(),

@@ -127,10 +127,10 @@
             <h2 class="text-lg font-semibold text-slate-950">{{ __('Order summary') }}</h2>
             <ul class="mt-5 space-y-4 text-sm">
                 @foreach ($lines as $line)
-                    <li wire:key="checkout-line-{{ $line->product->getKey() }}" class="flex items-start justify-between gap-3">
+                    <li wire:key="checkout-line-{{ $line->key() }}" class="flex items-start justify-between gap-3">
                         <span>
                             <span class="font-medium text-slate-900">{{ $line->product->name }}</span>
-                            <span class="block text-slate-500">{{ $line->product->vendor->name }} · × {{ $line->quantity }}</span>
+                            <span class="block text-slate-500">{{ $line->product->vendor->name }}@if ($line->variantLabel()) · {{ $line->variantLabel() }}@endif · × {{ $line->quantity }}</span>
                         </span>
                         <span class="font-semibold text-slate-950">{{ $line->formattedLineTotal() }}</span>
                     </li>

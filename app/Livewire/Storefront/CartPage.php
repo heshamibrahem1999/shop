@@ -13,42 +13,52 @@ use Livewire\Component;
 #[Title('Your cart')]
 final class CartPage extends Component
 {
-    public function increment(int $productId): void
+    public function increment(int $productId, int $variantId = 0): void
     {
         $cart = app(CartService::class);
-        $line = $cart->lines()->first(fn ($line): bool => $line->product->getKey() === $productId);
+        $line = $this->findLine($productId, $variantId);
 
         if ($line !== null) {
-            $cart->updateQuantity($line->product, $line->quantity + 1);
+            $cart->updateQuantity($line->product, $line->quantity + 1, $line->variant);
         }
     }
 
-    public function decrement(int $productId): void
+    public function decrement(int $productId, int $variantId = 0): void
     {
         $cart = app(CartService::class);
-        $line = $cart->lines()->first(fn ($line): bool => $line->product->getKey() === $productId);
+        $line = $this->findLine($productId, $variantId);
 
         if ($line !== null) {
-            $cart->updateQuantity($line->product, $line->quantity - 1);
+            $cart->updateQuantity($line->product, $line->quantity - 1, $line->variant);
         }
     }
 
-    public function setQuantity(int $productId, int $quantity): void
+    public function setQuantity(int $productId, int $quantity, int $variantId = 0): void
     {
-        $product = Product::query()->find($productId);
+        $line = $this->findLine($productId, $variantId);
+        $product = $line?->product ?? Product::query()->find($productId);
 
         if ($product !== null) {
-            app(CartService::class)->updateQuantity($product, $quantity);
+            app(CartService::class)->updateQuantity($product, $quantity, $line?->variant);
         }
     }
 
-    public function remove(int $productId): void
+    public function remove(int $productId, int $variantId = 0): void
     {
-        $product = Product::query()->find($productId);
+        $line = $this->findLine($productId, $variantId);
+        $product = $line?->product ?? Product::query()->find($productId);
 
         if ($product !== null) {
-            app(CartService::class)->remove($product);
+            app(CartService::class)->remove($product, $line?->variant);
         }
+    }
+
+    private function findLine(int $productId, int $variantId): mixed
+    {
+        return app(CartService::class)->lines()->first(
+            fn ($line): bool => $line->product->getKey() === $productId
+                && ($line->variant?->getKey() ?? 0) === $variantId,
+        );
     }
 
     public function render(): View

@@ -74,6 +74,7 @@
                     <tr>
                         <td>
                             <span class="font-semibold text-slate-950">{{ $item->product_name }}</span>
+                            @if ($item->variant_label)<span class="block text-xs text-slate-500">{{ $item->variant_label }}</span>@endif
                             @if ($item->product_sku)<span class="block text-xs text-slate-500">{{ __('SKU') }} {{ $item->product_sku }}</span>@endif
                         </td>
                         <td>{{ $item->formattedUnitPrice() }}</td>
