@@ -14,6 +14,6 @@
         @default
             <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M26 12a11 11 0 0 0-19-5L4 10M4 4v6h6M6 20a11 11 0 0 0 19 5l3-3M28 28v-6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     @endswitch
-    <h3>{{ $benefit['title'] }}</h3>
-    <p>{{ $benefit['description'] }}</p>
+    <h3>{{ __($benefit['title']) }}</h3>
+    <p>{{ __($benefit['description']) }}</p>
 </div>

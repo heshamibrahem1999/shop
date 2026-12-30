@@ -29,8 +29,9 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property AccountType $account_type
  * @property bool $is_admin
+ * @property string $locale
  */
-#[Fillable(['name', 'email', 'password', 'account_type'])]
+#[Fillable(['name', 'email', 'password', 'account_type', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {

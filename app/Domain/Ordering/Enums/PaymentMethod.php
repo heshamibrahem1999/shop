@@ -9,7 +9,7 @@ enum PaymentMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::CashOnDelivery => 'Cash on delivery',
+            self::CashOnDelivery => __('Cash on delivery'),
         };
     }
 }

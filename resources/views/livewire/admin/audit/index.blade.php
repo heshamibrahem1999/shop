@@ -1,25 +1,25 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <p class="eyebrow">Administration</p>
-    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Audit log</h1>
+    <p class="eyebrow">{{ __('Administration') }}</p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Audit log') }}</h1>
     @include('livewire.admin.partials.nav')
 
     <div class="mt-8 grid gap-3 sm:grid-cols-3">
         <div>
-            <label for="audit-action" class="label">Action</label>
+            <label for="audit-action" class="label">{{ __('Action') }}</label>
             <select id="audit-action" wire:model.live="action" class="input">
-                <option value="">All actions</option>
+                <option value="">{{ __('All actions') }}</option>
                 @foreach ($actions as $actionName)
                     <option value="{{ $actionName }}">{{ str($actionName)->replace('.', ' ')->headline() }}</option>
                 @endforeach
             </select>
         </div>
         <div>
-            <label for="audit-actor" class="label">Administrator</label>
-            <input id="audit-actor" type="search" wire:model.live.debounce.300ms="actor" placeholder="Name or email" class="input">
+            <label for="audit-actor" class="label">{{ __('Administrator') }}</label>
+            <input id="audit-actor" type="search" wire:model.live.debounce.300ms="actor" placeholder="{{ __('Name or email') }}" class="input">
         </div>
         <div>
-            <label for="audit-search" class="label">Subject</label>
-            <input id="audit-search" type="search" wire:model.live.debounce.300ms="search" placeholder="Store, product, order…" class="input">
+            <label for="audit-search" class="label">{{ __('Subject') }}</label>
+            <input id="audit-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('Store, product, order…') }}" class="input">
         </div>
     </div>
 
@@ -36,7 +36,7 @@
                         </p>
                         <p class="mt-1 text-sm text-slate-500">
                             {{ $log->actor?->name ?? 'System' }}{{ $log->actor ? ' ('.$log->actor->email.')' : '' }}
-                            · {{ $log->created_at->format('M j, Y, g:i a') }}
+                            · {{ $log->created_at->translatedFormat('M j, Y, g:i a') }}
                             @if ($log->ip_address) · {{ $log->ip_address }} @endif
                         </p>
                         @if (! empty($log->meta))
@@ -50,7 +50,7 @@
                     <span class="badge badge-brand">{{ $log->action }}</span>
                 </li>
             @empty
-                <li class="p-8 text-center text-sm text-slate-500">No audit entries match these filters yet.</li>
+                <li class="p-8 text-center text-sm text-slate-500">{{ __('No audit entries match these filters yet.') }}</li>
             @endforelse
         </ul>
     </section>

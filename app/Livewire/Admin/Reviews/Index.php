@@ -45,7 +45,7 @@ final class Index extends Component
             'rating' => $review->rating,
         ], $review->title ?: 'Review by '.$review->user?->name);
 
-        session()->flash('status', 'Review hidden. It no longer shows on the product page or counts toward the rating.');
+        session()->flash('status', __('Review hidden. It no longer shows on the product page or counts toward the rating.'));
     }
 
     public function unhide(string $reviewPublicId): void
@@ -58,7 +58,7 @@ final class Index extends Component
             'rating' => $review->rating,
         ], $review->title ?: 'Review by '.$review->user?->name);
 
-        session()->flash('status', 'Review restored to the product page.');
+        session()->flash('status', __('Review restored to the product page.'));
     }
 
     public function delete(string $reviewPublicId): void
@@ -74,7 +74,7 @@ final class Index extends Component
 
         app(AdminAuditLogger::class)->log('review.deleted', null, $reviewMeta, $reviewLabel);
 
-        session()->flash('status', 'Review deleted.');
+        session()->flash('status', __('Review deleted.'));
     }
 
     public function render(): View

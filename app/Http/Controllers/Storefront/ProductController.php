@@ -8,6 +8,7 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
+use App\Support\Seo\SeoData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -92,6 +93,15 @@ class ProductController extends Controller
             ->withQueryString();
 
         return view('storefront.products.index', [
+            'seo' => SeoData::make(
+                title: __('Products — Shop'),
+                description: __('Products from local stores, with cash on delivery.'),
+                canonical: route('products.index'),
+                jsonLd: [SeoData::breadcrumbs([
+                    ['name' => __('Home'), 'url' => route('home')],
+                    ['name' => __('Products'), 'url' => route('products.index')],
+                ])],
+            ),
             'products' => $products,
             'categories' => Category::query()
                 ->active()
@@ -192,6 +202,43 @@ class ProductController extends Controller
         $recentlyViewed->record($product);
 
         return view('storefront.products.show', [
+            'seo' => SeoData::make(
+                title: __(':name — Shop', ['name' => $product->name]),
+                description: $product->description ?: __('Shop at :name — products, reviews and cash on delivery.', ['name' => $product->vendor->name]),
+                canonical: route('products.show', ['vendorSlug' => $product->vendor->slug, 'productSlug' => $product->slug]),
+                image: $product->imageUrl('large'),
+                type: 'product',
+                jsonLd: [
+                    [
+                        '@context' => 'https://schema.org',
+                        '@type' => 'Product',
+                        'name' => $product->name,
+                        'description' => $product->description,
+                        'sku' => $product->sku,
+                        'image' => $product->imageUrl('large'),
+                        'category' => $product->category->name,
+                        'brand' => ['@type' => 'Brand', 'name' => $product->vendor->name],
+                        'offers' => [
+                            '@type' => 'Offer',
+                            'url' => route('products.show', ['vendorSlug' => $product->vendor->slug, 'productSlug' => $product->slug]),
+                            'priceCurrency' => $product->currency,
+                            'price' => number_format($product->effectivePriceMinor() / 100, 2, '.', ''),
+                            'availability' => $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                        ],
+                        ...($product->reviewsCount() > 0 ? ['aggregateRating' => [
+                            '@type' => 'AggregateRating',
+                            'ratingValue' => $product->averageRating(),
+                            'reviewCount' => $product->reviewsCount(),
+                        ]] : []),
+                    ],
+                    SeoData::breadcrumbs([
+                        ['name' => __('Home'), 'url' => route('home')],
+                        ['name' => __('Products'), 'url' => route('products.index')],
+                        ['name' => $product->category->name, 'url' => route('products.index', ['category' => $product->category->slug])],
+                        ['name' => $product->name, 'url' => route('products.show', ['vendorSlug' => $product->vendor->slug, 'productSlug' => $product->slug])],
+                    ]),
+                ],
+            ),
             'product' => $product,
             'relatedProducts' => $recommendations->forProduct($product),
             'recentlyViewedProducts' => $recentlyViewedProducts,

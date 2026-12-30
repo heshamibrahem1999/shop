@@ -167,12 +167,12 @@ final class Register extends Component
         app(CartService::class)->mergeGuestCartInto($user);
 
         if ($vendor !== null) {
-            session()->flash('status', 'Welcome to Shop. Verify your email to open your seller workspace — your store is pending review.');
+            session()->flash('status', __('Welcome to Shop. Verify your email to open your seller workspace — your store is pending review.'));
 
             return redirect()->route('vendor.dashboard', ['vendor' => $vendor->public_id]);
         }
 
-        session()->flash('status', 'Welcome to Shop. We sent a verification link to your email address.');
+        session()->flash('status', __('Welcome to Shop. We sent a verification link to your email address.'));
 
         return redirect()->route('home');
     }

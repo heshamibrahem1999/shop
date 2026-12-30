@@ -33,7 +33,7 @@ final class WishlistToggle extends Component
         $user = Auth::user();
 
         if (! $user instanceof User) {
-            session()->flash('status', 'Sign in to save items for later.');
+            session()->flash('status', __('Sign in to save items for later.'));
 
             return redirect()->route('login');
         }

@@ -1,20 +1,20 @@
 <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
     <a href="{{ route('vendor.index') }}" class="text-sm font-medium text-slate-500 transition hover:text-slate-900">
-        ← Back to my stores
+        {{ __('← Back to my stores') }}
     </a>
 
     <div class="mt-6">
-        <p class="eyebrow">Seller onboarding</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Create your store</h1>
+        <p class="eyebrow">{{ __('Seller onboarding') }}</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Create your store') }}</h1>
         <p class="mt-2 text-sm leading-6 text-slate-600">
-            Enter your store details. Your application will be created with pending status until it is reviewed.
+            {{ __('Enter your store details. Your application will be created with pending status until it is reviewed.') }}
         </p>
     </div>
 
     <form wire:submit="create" class="mt-8 space-y-6 card p-6 sm:p-8">
         <div class="grid gap-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
-                <label for="name" class="label">Store name</label>
+                <label for="name" class="label">{{ __('Store name') }}</label>
                 <input
                     id="name"
                     type="text"
@@ -30,9 +30,9 @@
             </div>
 
             <div class="sm:col-span-2">
-                <label for="slug" class="label">Store URL identifier</label>
+                <label for="slug" class="label">{{ __('Store URL identifier') }}</label>
                 <div class="flex overflow-hidden rounded-2xl border border-slate-300 focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-100">
-                    <span class="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm text-slate-500">shop/</span>
+                    <span class="flex items-center border-e border-slate-200 bg-slate-50 px-3 text-sm text-slate-500">shop/</span>
                     <input
                         id="slug"
                         type="text"
@@ -43,21 +43,21 @@
                         placeholder="north-star-store"
                     >
                 </div>
-                <p class="mt-1.5 text-xs text-slate-500">Use lowercase letters, numbers and hyphens.</p>
+                <p class="mt-1.5 text-xs text-slate-500">{{ __('Use lowercase letters, numbers and hyphens.') }}</p>
                 @error('slug')
                     <p class="field-error">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="sm:col-span-2">
-                <label for="legal_name" class="label">Legal business name <span class="font-normal text-slate-400">(optional)</span></label>
+                <label for="legal_name" class="label">{{ __('Legal business name') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
                 <input
                     id="legal_name"
                     type="text"
                     wire:model="legal_name"
                     maxlength="190"
                     class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
-                    placeholder="Registered business name"
+                    placeholder="{{ __('Registered business name') }}"
                 >
                 @error('legal_name')
                     <p class="field-error">{{ $message }}</p>
@@ -65,7 +65,7 @@
             </div>
 
             <div>
-                <label for="email" class="label">Store contact email <span class="font-normal text-slate-400">(optional)</span></label>
+                <label for="email" class="label">{{ __('Store contact email') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
                 <input
                     id="email"
                     type="email"
@@ -80,7 +80,7 @@
             </div>
 
             <div>
-                <label for="phone" class="label">Store phone <span class="font-normal text-slate-400">(optional)</span></label>
+                <label for="phone" class="label">{{ __('Store phone') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
                 <input
                     id="phone"
                     type="tel"
@@ -95,16 +95,16 @@
             </div>
 
             <div class="sm:col-span-2">
-                <label for="default_currency" class="label">Default store currency</label>
+                <label for="default_currency" class="label">{{ __('Default store currency') }}</label>
                 <select
                     id="default_currency"
                     wire:model="default_currency"
                     class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
                 >
-                    <option value="EGP">EGP — Egyptian Pound</option>
-                    <option value="USD">USD — US Dollar</option>
-                    <option value="SAR">SAR — Saudi Riyal</option>
-                    <option value="AED">AED — UAE Dirham</option>
+                    <option value="EGP">{{ __('EGP — Egyptian Pound') }}</option>
+                    <option value="USD">{{ __('USD — US Dollar') }}</option>
+                    <option value="SAR">{{ __('SAR — Saudi Riyal') }}</option>
+                    <option value="AED">{{ __('AED — UAE Dirham') }}</option>
                 </select>
                 @error('default_currency')
                     <p class="field-error">{{ $message }}</p>
@@ -113,20 +113,20 @@
         </div>
 
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-            <strong>Review process:</strong> Your store will be created as pending. You can access its seller workspace, but public selling and listing approval will be controlled by the Shop administration workflow added in a later phase.
+            <strong>{{ __('Review process:') }}</strong> {{ __('Your store will be created as pending. You can access its seller workspace, but public selling and listing approval will be controlled by the Shop administration workflow added in a later phase.') }}
         </div>
 
         <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <a href="{{ route('vendor.index') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                Cancel
+                {{ __('Cancel') }}
             </a>
             <button
                 type="submit"
                 wire:loading.attr="disabled"
                 class="inline-flex items-center justify-center rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60"
             >
-                <span wire:loading.remove wire:target="create">Submit store application</span>
-                <span wire:loading wire:target="create">Creating store…</span>
+                <span wire:loading.remove wire:target="create">{{ __('Submit store application') }}</span>
+                <span wire:loading wire:target="create">{{ __('Creating store…') }}</span>
             </button>
         </div>
     </form>

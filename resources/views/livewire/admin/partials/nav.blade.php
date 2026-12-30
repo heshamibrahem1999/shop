@@ -1,4 +1,4 @@
-<nav aria-label="Administration" class="mt-6 flex flex-wrap gap-2 overflow-x-auto pb-1">
+<nav aria-label="{{ __('Administration') }}" class="mt-6 flex flex-wrap gap-2 overflow-x-auto pb-1">
     @foreach ([
         ['admin.dashboard', 'Dashboard'],
         ['admin.vendors.index', 'Vendors'],
@@ -15,6 +15,6 @@
             'rounded-full px-4 py-2 text-sm font-semibold transition',
             'bg-brand-700 text-white shadow-sm' => request()->routeIs($routeName) || ($routeName !== 'admin.dashboard' && request()->routeIs(str_replace('.index', '.*', $routeName))),
             'border border-slate-200 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-800' => ! request()->routeIs($routeName),
-        ])>{{ $label }}</a>
+        ])>{{ __($label) }}</a>
     @endforeach
 </nav>

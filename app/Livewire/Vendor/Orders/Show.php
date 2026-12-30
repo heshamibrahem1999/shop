@@ -46,7 +46,7 @@ final class Show extends Component
 
         $this->order = app(UpdateOrderStatusAction::class)->execute($this->order, $next);
 
-        session()->flash('status', 'Order '.$this->order->reference().' is now '.$next->label().'.');
+        session()->flash('status', __('Order :reference is now :status.', ['reference' => $this->order->reference(), 'status' => $next->label()]));
     }
 
     public function approveReturn(string $returnPublicId): void

@@ -1,11 +1,11 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <p class="eyebrow">Administration</p>
-    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Marketplace overview</h1>
+    <p class="eyebrow">{{ __('Administration') }}</p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Marketplace overview') }}</h1>
     @include('livewire.admin.partials.nav')
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <section class="stat-card">
-            <p class="stat-card__label">Vendors</p>
+            <p class="stat-card__label">{{ __('Vendors') }}</p>
             <p class="stat-card__value">{{ $vendorsTotal }}</p>
             <ul class="mt-3 space-y-1 text-xs text-slate-500">
                 @foreach ($vendorStatuses as $status)
@@ -13,12 +13,12 @@
                 @endforeach
             </ul>
             @if (($vendorCounts['pending'] ?? 0) > 0)
-                <a href="{{ route('admin.vendors.index', ['status' => 'pending']) }}" class="mt-4 inline-flex text-sm font-semibold text-brand-700 hover:text-brand-800">Review pending stores →</a>
+                <a href="{{ route('admin.vendors.index', ['status' => 'pending']) }}" class="mt-4 inline-flex text-sm font-semibold text-brand-700 hover:text-brand-800">{{ __('Review pending stores →') }}</a>
             @endif
         </section>
 
         <section class="stat-card">
-            <p class="stat-card__label">Products</p>
+            <p class="stat-card__label">{{ __('Products') }}</p>
             <p class="stat-card__value">{{ $productsTotal }}</p>
             <ul class="mt-3 space-y-1 text-xs text-slate-500">
                 @foreach ($productStatuses as $status)
@@ -28,7 +28,7 @@
         </section>
 
         <section class="stat-card">
-            <p class="stat-card__label">Orders</p>
+            <p class="stat-card__label">{{ __('Orders') }}</p>
             <p class="stat-card__value">{{ $ordersTotal }}</p>
             <ul class="mt-3 space-y-1 text-xs text-slate-500">
                 @foreach ($orderStatuses as $status)
@@ -38,28 +38,28 @@
         </section>
 
         <section class="stat-card">
-            <p class="stat-card__label">Revenue collected</p>
+            <p class="stat-card__label">{{ __('Revenue collected') }}</p>
             @forelse ($revenueByCurrency as $currency => $minor)
                 <p class="mt-3 text-2xl font-extrabold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor((int) $minor, $currency) }}</p>
             @empty
                 <p class="mt-3 text-2xl font-extrabold text-slate-950">—</p>
             @endforelse
-            <p class="mt-3 text-xs leading-5 text-slate-500">Delivered or paid orders, by currency. {{ $usersTotal }} registered {{ Str::plural('account', $usersTotal) }}.</p>
+            <p class="mt-3 text-xs leading-5 text-slate-500">Delivered or paid orders, by currency. {{ $usersTotal }} registered {{ __(Str::plural('account', $usersTotal)) }}.</p>
         </section>
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <section class="card p-6">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-semibold text-slate-950">Recent orders</h2>
-                <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">All orders</a>
+                <h2 class="text-lg font-semibold text-slate-950">{{ __('Recent orders') }}</h2>
+                <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">{{ __('All orders') }}</a>
             </div>
             <ul class="mt-4 divide-y divide-slate-100">
                 @forelse ($recentOrders as $order)
                     <li wire:key="recent-order-{{ $order->getKey() }}" class="flex items-center justify-between gap-3 py-3">
                         <div class="min-w-0">
                             <a href="{{ route('admin.orders.show', ['order' => $order->public_id]) }}" class="text-sm font-semibold text-slate-900 hover:text-brand-700">{{ $order->reference() }}</a>
-                            <p class="truncate text-xs text-slate-500">{{ $order->vendor->name }} · {{ $order->user->name }} · {{ $order->created_at->format('M j, Y') }}</p>
+                            <p class="truncate text-xs text-slate-500">{{ $order->vendor->name }} · {{ $order->user->name }} · {{ $order->created_at->translatedFormat('M j, Y') }}</p>
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-sm font-bold text-slate-950">{{ $order->formattedTotal() }}</span>
@@ -67,22 +67,22 @@
                         </div>
                     </li>
                 @empty
-                    <li class="py-4 text-sm text-slate-500">No orders yet.</li>
+                    <li class="py-4 text-sm text-slate-500">{{ __('No orders yet.') }}</li>
                 @endforelse
             </ul>
         </section>
 
         <section class="card p-6">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-semibold text-slate-950">Recent vendors</h2>
-                <a href="{{ route('admin.vendors.index') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">All vendors</a>
+                <h2 class="text-lg font-semibold text-slate-950">{{ __('Recent vendors') }}</h2>
+                <a href="{{ route('admin.vendors.index') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">{{ __('All vendors') }}</a>
             </div>
             <ul class="mt-4 divide-y divide-slate-100">
                 @forelse ($recentVendors as $vendor)
                     <li wire:key="recent-vendor-{{ $vendor->getKey() }}" class="flex items-center justify-between gap-3 py-3">
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold text-slate-900">{{ $vendor->name }}</p>
-                            <p class="truncate text-xs text-slate-500">shop/{{ $vendor->slug }} · {{ $vendor->products_count }} {{ Str::plural('product', $vendor->products_count) }} · {{ $vendor->created_at->format('M j, Y') }}</p>
+                            <p class="truncate text-xs text-slate-500">shop/{{ $vendor->slug }} · {{ $vendor->products_count }} {{ __(Str::plural('product', $vendor->products_count)) }} · {{ $vendor->created_at->translatedFormat('M j, Y') }}</p>
                         </div>
                         <span @class([
                             'inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold',
@@ -92,7 +92,7 @@
                         ])>{{ $vendor->status->label() }}</span>
                     </li>
                 @empty
-                    <li class="py-4 text-sm text-slate-500">No vendors yet.</li>
+                    <li class="py-4 text-sm text-slate-500">{{ __('No vendors yet.') }}</li>
                 @endforelse
             </ul>
         </section>

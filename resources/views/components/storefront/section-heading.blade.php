@@ -7,10 +7,10 @@
 ])
 
 <div {{ $attributes->class(['shop-section-heading', 'shop-section-heading--dark' => $dark]) }}>
-    <h2>{{ $title }}</h2>
+    <h2 @if ($id) id="{{ $id }}" @endif>{{ __($title) }}</h2>
     @if ($href)
         <a href="{{ $href }}" class="shop-section-heading__link">
-            {{ $linkLabel }}
+            {{ __($linkLabel) }}
             <span aria-hidden="true">→</span>
         </a>
     @endif

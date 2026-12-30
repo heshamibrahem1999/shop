@@ -9,6 +9,7 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
+use App\Support\Seo\SeoData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Controller;
@@ -23,6 +24,7 @@ class HomeController extends Controller
             static fn (array $slide): array => [
                 ...$slide,
                 'image' => asset($slide['image']),
+                'alt' => __($slide['alt']),
             ],
             $homepage['heroSlides'],
         );
@@ -34,6 +36,10 @@ class HomeController extends Controller
             ->withCount('visibleReviews');
 
         return view('storefront.home', [
+            'seo' => SeoData::make(
+                canonical: route('home'),
+                jsonLd: [SeoData::organization()],
+            ),
             'homepage' => $homepage,
             'categories' => Category::query()
                 ->active()

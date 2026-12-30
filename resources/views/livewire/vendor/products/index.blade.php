@@ -1,23 +1,23 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <a href="{{ route('vendor.dashboard', ['vendor' => $vendor->public_id]) }}" class="text-sm font-medium text-slate-500 transition hover:text-slate-900">
-        ← {{ $vendor->name }} dashboard
+        {{ __('← :name dashboard', ['name' => $vendor->name]) }}
     </a>
 
     <div class="mt-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
         <div>
-            <p class="eyebrow">Catalog</p>
-            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Products</h1>
+            <p class="eyebrow">{{ __('Catalog') }}</p>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Products') }}</h1>
             <p class="mt-2 text-sm text-slate-500">Manage the products sold by {{ $vendor->name }}.</p>
         </div>
 
         <a href="{{ route('vendor.products.create', ['vendor' => $vendor->public_id]) }}" class="inline-flex w-fit items-center justify-center rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800">
-            Add product
+            {{ __('Add product') }}
         </a>
     </div>
 
     @if ($vendor->status->value !== 'active')
         <div role="status" class="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
-            Your store is not active yet, so products can be saved as drafts but cannot be published.
+            {{ __('Your store is not active yet, so products can be saved as drafts but cannot be published.') }}
         </div>
     @endif
 
@@ -25,14 +25,14 @@
         <input
             type="search"
             wire:model.live.debounce.300ms="search"
-            placeholder="Search products…"
+            placeholder="{{ __('Search products…') }}"
             class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:max-w-sm"
         >
         <select wire:model.live="status" class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
-            <option value="">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
+            <option value="">{{ __('All statuses') }}</option>
+            <option value="draft">{{ __('Draft') }}</option>
+            <option value="active">{{ __('Active') }}</option>
+            <option value="archived">{{ __('Archived') }}</option>
         </select>
     </div>
 
@@ -43,7 +43,7 @@
                     @if ($product->imageUrl())
                         <img loading="lazy" decoding="async" src="{{ $product->imageUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded-2xl object-cover">
                     @else
-                        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-xs font-semibold text-slate-400">No image</span>
+                        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-xs font-semibold text-slate-400">{{ __('No image') }}</span>
                     @endif
 
                     <div class="min-w-0 flex-1">
@@ -53,12 +53,12 @@
                             @if ($product->sku)
                                 · SKU {{ $product->sku }}
                             @endif
-                            · {{ $product->stock_quantity }} in stock
+                            · {{ $product->stock_quantity }} {{ __('in stock') }}
                         </p>
                         <p class="mt-1 text-sm font-semibold text-slate-900">
                             {{ $product->formattedEffectivePrice() }}
                             @if ($product->formattedWasPrice())
-                                <del class="ml-1 font-normal text-slate-400">{{ $product->formattedWasPrice() }}</del>
+                                <del class="ms-1 font-normal text-slate-400">{{ $product->formattedWasPrice() }}</del>
                             @endif
                         </p>
                     </div>
@@ -74,21 +74,21 @@
 
                     <div class="flex gap-2">
                         <a href="{{ route('vendor.products.edit', ['vendor' => $vendor->public_id, 'product' => $product->public_id]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                            Edit
+                            {{ __('Edit') }}
                         </a>
                         <button
                             type="button"
                             wire:click="delete({{ $product->id }})"
-                            wire:confirm="Delete {{ $product->name }}? This cannot be undone."
+                            wire:confirm="{{ __('Delete :name? This cannot be undone.', ['name' => $product->name]) }}"
                             class="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
                         >
-                            Delete
+                            {{ __('Delete') }}
                         </button>
                     </div>
                 </li>
             @empty
                 <li class="p-8 text-center text-sm text-slate-500">
-                    No products found. Add your first product to get started.
+                    {{ __('No products found. Add your first product to get started.') }}
                 </li>
             @endforelse
         </ul>

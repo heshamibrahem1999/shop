@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <p class="eyebrow">Administration</p>
-    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Vendors</h1>
+    <p class="eyebrow">{{ __('Administration') }}</p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Vendors') }}</h1>
     @include('livewire.admin.partials.nav')
 
     @error('vendor')
@@ -13,7 +13,7 @@
                 'rounded-full px-3.5 py-2 text-sm font-semibold transition',
                 'bg-slate-950 text-white' => $status === '',
                 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300' => $status !== '',
-            ])>All</button>
+            ])>{{ __('All') }}</button>
             @foreach ($statuses as $vendorStatus)
                 <button type="button" wire:click="$set('status', '{{ $vendorStatus->value }}')" @class([
                     'rounded-full px-3.5 py-2 text-sm font-semibold transition',
@@ -22,8 +22,8 @@
                 ])>{{ $vendorStatus->label() }} ({{ $counts[$vendorStatus->value] ?? 0 }})</button>
             @endforeach
         </div>
-        <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search name, slug or email"
-            class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:ml-auto sm:max-w-xs">
+        <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search name, slug or email') }}"
+            class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:ms-auto sm:max-w-xs">
     </div>
 
     <section class="mt-6 overflow-hidden card">
@@ -45,36 +45,36 @@
                             @if ($vendor->createdBy) · owner {{ $vendor->createdBy->name }} ({{ $vendor->createdBy->email }})@endif
                         </p>
                         <p class="mt-1 text-xs text-slate-400">
-                            {{ $vendor->products_count }} {{ Str::plural('product', $vendor->products_count) }} ·
-                            {{ $vendor->orders_count }} {{ Str::plural('order', $vendor->orders_count) }} ·
-                            {{ $vendor->memberships_count }} {{ Str::plural('member', $vendor->memberships_count) }} ·
-                            joined {{ $vendor->created_at->format('M j, Y') }}
+                            {{ $vendor->products_count }} {{ __(Str::plural('product', $vendor->products_count)) }} ·
+                            {{ $vendor->orders_count }} {{ __(Str::plural('order', $vendor->orders_count)) }} ·
+                            {{ $vendor->memberships_count }} {{ __(Str::plural('member', $vendor->memberships_count)) }} ·
+                            joined {{ $vendor->created_at->translatedFormat('M j, Y') }}
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @if ($vendor->status->value === 'pending')
-                            <button type="button" wire:click="approve('{{ $vendor->public_id }}')" wire:confirm="Approve {{ $vendor->name }}? Its products can then be published."
-                                class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Approve</button>
-                            <button type="button" wire:click="reject('{{ $vendor->public_id }}')" wire:confirm="Reject {{ $vendor->name }}? The store will not be able to sell."
-                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Reject</button>
+                            <button type="button" wire:click="approve('{{ $vendor->public_id }}')" wire:confirm="{{ __('Approve :name? Its products can then be published.', ['name' => $vendor->name]) }}"
+                                class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">{{ __('Approve') }}</button>
+                            <button type="button" wire:click="reject('{{ $vendor->public_id }}')" wire:confirm="{{ __('Reject :name? The store will not be able to sell.', ['name' => $vendor->name]) }}"
+                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">{{ __('Reject') }}</button>
                         @elseif ($vendor->status->value === 'active')
-                            <button type="button" wire:click="suspend('{{ $vendor->public_id }}')" wire:confirm="Suspend {{ $vendor->name }}? Its products will disappear from the storefront."
-                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Suspend</button>
+                            <button type="button" wire:click="suspend('{{ $vendor->public_id }}')" wire:confirm="{{ __('Suspend :name? Its products will disappear from the storefront.', ['name' => $vendor->name]) }}"
+                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">{{ __('Suspend') }}</button>
                         @elseif ($vendor->status->value === 'suspended')
-                            <button type="button" wire:click="reactivate('{{ $vendor->public_id }}')" wire:confirm="Reactivate {{ $vendor->name }}?"
-                                class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Reactivate</button>
-                            <button type="button" wire:click="reject('{{ $vendor->public_id }}')" wire:confirm="Reject {{ $vendor->name }} permanently?"
-                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Reject</button>
+                            <button type="button" wire:click="reactivate('{{ $vendor->public_id }}')" wire:confirm="{{ __('Reactivate :name?', ['name' => $vendor->name]) }}"
+                                class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">{{ __('Reactivate') }}</button>
+                            <button type="button" wire:click="reject('{{ $vendor->public_id }}')" wire:confirm="{{ __('Reject :name permanently?', ['name' => $vendor->name]) }}"
+                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">{{ __('Reject') }}</button>
                         @elseif ($vendor->status->value === 'rejected')
-                            <button type="button" wire:click="reactivate('{{ $vendor->public_id }}')" wire:confirm="Reactivate {{ $vendor->name }} after all?"
-                                class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Reactivate</button>
+                            <button type="button" wire:click="reactivate('{{ $vendor->public_id }}')" wire:confirm="{{ __('Reactivate :name after all?', ['name' => $vendor->name]) }}"
+                                class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">{{ __('Reactivate') }}</button>
                         @endif
                         <a href="{{ route('admin.products.index', ['vendor' => $vendor->public_id]) }}"
-                            class="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Products</a>
+                            class="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">{{ __('Products') }}</a>
                     </div>
                 </li>
             @empty
-                <li class="p-8 text-center text-sm text-slate-500">No vendors match this filter.</li>
+                <li class="p-8 text-center text-sm text-slate-500">{{ __('No vendors match this filter.') }}</li>
             @endforelse
         </ul>
     </section>

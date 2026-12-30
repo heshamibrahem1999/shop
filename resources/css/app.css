@@ -165,3 +165,21 @@
         @apply border-brand-700 bg-brand-700 text-white hover:text-white;
     }
 }
+
+
+/* Arabic (RTL) adjustments: system Arabic fonts, no letter-spacing on
+   Arabic script, and directional icons flipped. */
+[dir="rtl"] body {
+    font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .shop-hero__eyebrow {
+    letter-spacing: 0;
+}
+
+[dir="rtl"] .shop-section-heading__link span,
+[dir="rtl"] .shop-carousel-arrow svg {
+    display: inline-block;
+    transform: scaleX(-1);
+}

@@ -120,7 +120,7 @@ final class Index extends Component
             $this->cancelEdit();
         }
 
-        session()->flash('status', "Shipping zone {$zone->name} deleted. Orders already placed keep their shipping snapshot.");
+        session()->flash('status', __('Shipping zone :name deleted. Orders already placed keep their shipping snapshot.', ['name' => $zone->name]));
     }
 
     public function saveLowStockThreshold(): void
@@ -135,7 +135,7 @@ final class Index extends Component
             'low_stock_threshold' => $validated['low_stock_threshold'] ?? null,
         ])->save();
 
-        session()->flash('status', 'Default low-stock alert level saved.');
+        session()->flash('status', __('Default low-stock alert level saved.'));
     }
 
     public function render(): View

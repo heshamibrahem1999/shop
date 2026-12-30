@@ -1,10 +1,10 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-            <p class="eyebrow">Seller workspace</p>
-            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">My stores</h1>
+            <p class="eyebrow">{{ __('Seller workspace') }}</p>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('My stores') }}</h1>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                Manage your seller accounts from one place. Each store has its own team and permissions.
+                {{ __('Manage your seller accounts from one place. Each store has its own team and permissions.') }}
             </p>
         </div>
 
@@ -12,7 +12,7 @@
             href="{{ route('vendor.create') }}"
             class="inline-flex items-center justify-center rounded-full bg-brand-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
         >
-            Create a store
+            {{ __('Create a store') }}
         </a>
     </div>
 
@@ -21,15 +21,15 @@
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-2xl text-brand-700">
                 +
             </div>
-            <h2 class="mt-5 text-lg font-semibold text-slate-950">You don't have a store yet</h2>
+            <h2 class="mt-5 text-lg font-semibold text-slate-950">{{ __('You don\'t have a store yet') }}</h2>
             <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
-                Create your seller profile to start setting up your store. Your application will be reviewed by the Shop team.
+                {{ __('Create your seller profile to start setting up your store. Your application will be reviewed by the Shop team.') }}
             </p>
             <a
                 href="{{ route('vendor.create') }}"
                 class="mt-6 inline-flex rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
             >
-                Create your first store
+                {{ __('Create your first store') }}
             </a>
         </section>
     @else
@@ -55,7 +55,7 @@
                     <p class="mt-1 text-sm text-slate-500">shop/{{ $vendor->slug }}</p>
 
                     <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
-                        <span class="text-slate-500">Active team members</span>
+                        <span class="text-slate-500">{{ __('Active team members') }}</span>
                         <span class="font-semibold text-slate-900">{{ $vendor->active_members_count }}</span>
                     </div>
 
@@ -63,7 +63,7 @@
                         href="{{ route('vendor.dashboard', ['vendor' => $vendor->public_id]) }}"
                         class="mt-5 inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
                     >
-                        Open store dashboard
+                        {{ __('Open store dashboard') }}
                     </a>
                 </article>
             @endforeach

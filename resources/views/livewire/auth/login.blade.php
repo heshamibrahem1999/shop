@@ -20,7 +20,7 @@
             </div>
             <p class="mt-10 text-xs text-white/60">
                 {{ $this->isSeller() ? 'New to selling?' : 'Want to open a store?' }}
-                <a href="{{ route('register', ['type' => $this->isSeller() ? 'seller' : 'buyer']) }}" class="font-semibold text-white underline underline-offset-4">Create an account</a>
+                <a href="{{ route('register', ['type' => $this->isSeller() ? 'seller' : 'buyer']) }}" class="font-semibold text-white underline underline-offset-4">{{ __('Create an account') }}</a>
             </p>
         </aside>
 
@@ -31,30 +31,30 @@
                     'text-brand-700' => ! $this->isSeller(),
                     'text-slate-500' => $this->isSeller(),
                 ])>{{ $this->isSeller() ? 'Seller sign in' : 'Buyer sign in' }}</p>
-                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Sign in to Shop</h1>
+                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Sign in to Shop') }}</h1>
                 <p class="mt-2 text-sm leading-6 text-slate-600">
                     {{ $this->isSeller() ? 'Access your seller workspace.' : 'Access your orders and checkout.' }}
                 </p>
             </div>
 
-            <div class="mb-7 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1" role="group" aria-label="Account type">
+            <div class="mb-7 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1" role="group" aria-label="{{ __('Account type') }}">
                 <button type="button" wire:click="chooseAccountType('buyer')" aria-pressed="{{ $this->isSeller() ? 'false' : 'true' }}"
                     @class([
                         'rounded-2xl px-4 py-2.5 text-sm font-semibold transition',
                         'bg-white text-slate-950 shadow-sm' => ! $this->isSeller(),
                         'text-slate-500 hover:text-slate-900' => $this->isSeller(),
-                    ])>Buyer</button>
+                    ])>{{ __('Buyer') }}</button>
                 <button type="button" wire:click="chooseAccountType('seller')" aria-pressed="{{ $this->isSeller() ? 'true' : 'false' }}"
                     @class([
                         'rounded-2xl px-4 py-2.5 text-sm font-semibold transition',
                         'bg-slate-950 text-white shadow-sm' => $this->isSeller(),
                         'text-slate-500 hover:text-slate-900' => ! $this->isSeller(),
-                    ])>Seller</button>
+                    ])>{{ __('Seller') }}</button>
             </div>
 
             <form wire:submit="authenticate" class="space-y-5">
                 <div>
-                    <label for="email" class="label">Email address</label>
+                    <label for="email" class="label">{{ __('Email address') }}</label>
                     <input id="email" type="email" wire:model="email" autocomplete="email" required autofocus placeholder="you@example.com"
                         class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                     @error('email') <p class="field-error">{{ $message }}</p> @enderror
@@ -62,17 +62,17 @@
 
                 <div>
                     <div class="mb-1.5 flex items-center justify-between">
-                        <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
-                        <a href="{{ route('password.request') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">Forgot password?</a>
+                        <label for="password" class="block text-sm font-medium text-slate-700">{{ __('Password') }}</label>
+                        <a href="{{ route('password.request') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">{{ __('Forgot password?') }}</a>
                     </div>
-                    <input id="password" type="password" wire:model="password" autocomplete="current-password" required placeholder="Enter your password"
+                    <input id="password" type="password" wire:model="password" autocomplete="current-password" required placeholder="{{ __('Enter your password') }}"
                         class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                     @error('password') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
 
                 <label class="flex items-center gap-2 text-sm text-slate-600">
                     <input type="checkbox" wire:model="remember" class="rounded border-slate-300 text-brand-600 focus:ring-brand-600">
-                    Remember me
+                    {{ __('Remember me') }}
                 </label>
 
                 <button type="submit" wire:loading.attr="disabled"
@@ -82,13 +82,13 @@
                         'bg-slate-950 hover:bg-slate-800' => $this->isSeller(),
                     ])>
                     <span wire:loading.remove wire:target="authenticate">{{ $this->isSeller() ? 'Sign in to seller workspace' : 'Sign in' }}</span>
-                    <span wire:loading wire:target="authenticate">Signing in…</span>
+                    <span wire:loading wire:target="authenticate">{{ __('Signing in…') }}</span>
                 </button>
             </form>
 
             <p class="mt-6 text-center text-sm text-slate-600">
-                Don't have an account?
-                <a href="{{ route('register', $this->isSeller() ? ['type' => 'seller'] : []) }}" class="font-semibold text-brand-700 hover:text-brand-800">Create one</a>
+                {{ __('Don\'t have an account?') }}
+                <a href="{{ route('register', $this->isSeller() ? ['type' => 'seller'] : []) }}" class="font-semibold text-brand-700 hover:text-brand-800">{{ __('Create one') }}</a>
             </p>
         </div>
     </section>

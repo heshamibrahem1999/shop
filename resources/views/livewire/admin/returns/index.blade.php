@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <p class="eyebrow">Administration</p>
-    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Returns</h1>
+    <p class="eyebrow">{{ __('Administration') }}</p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ __('Returns') }}</h1>
     @include('livewire.admin.partials.nav')
 
     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -18,8 +18,8 @@
                 ])>{{ $returnStatus->label() }} ({{ (int) ($counts[$returnStatus->value] ?? 0) }})</button>
             @endforeach
         </div>
-        <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search buyer, store or reason"
-            class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:ml-auto sm:max-w-xs">
+        <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search buyer, store or reason') }}"
+            class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:ms-auto sm:max-w-xs">
     </div>
 
     <section class="mt-6 overflow-hidden card">
@@ -30,15 +30,15 @@
                         <div>
                             <p class="font-semibold text-slate-950">
                                 Return {{ $return->reference() }}
-                                <span class="font-normal text-slate-500">· order
+                                <span class="font-normal text-slate-500">{{ __('· order') }}
                                     <a href="{{ route('admin.orders.show', ['order' => $return->order->public_id]) }}" class="font-semibold text-brand-700 transition hover:text-brand-800">{{ $return->order->reference() }}</a>
                                 </span>
                             </p>
                             <p class="mt-1 text-sm text-slate-500">
-                                {{ $return->user->name }} ({{ $return->user->email }}) · {{ $return->vendor->name }} · {{ $return->created_at->format('M j, Y') }}
+                                {{ $return->user->name }} ({{ $return->user->email }}) · {{ $return->vendor->name }} · {{ $return->created_at->translatedFormat('M j, Y') }}
                             </p>
                         </div>
-                        <div class="text-right">
+                        <div class="text-end">
                             <span class="badge badge-brand">{{ $return->status->label() }}</span>
                             <p class="mt-1 text-sm font-bold text-slate-950">{{ $return->formattedRefundAmount() }} · {{ $return->refundStatusLabel() }}</p>
                         </div>
@@ -55,7 +55,7 @@
                     @endif
                 </li>
             @empty
-                <li class="p-8 text-center text-sm text-slate-500">No returns match this filter.</li>
+                <li class="p-8 text-center text-sm text-slate-500">{{ __('No returns match this filter.') }}</li>
             @endforelse
         </ul>
     </section>

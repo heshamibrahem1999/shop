@@ -10,8 +10,8 @@ enum CouponType: string
     public function label(): string
     {
         return match ($this) {
-            self::Percent => 'Percentage off',
-            self::Fixed => 'Fixed amount off',
+            self::Percent => __('Percentage off'),
+            self::Fixed => __('Fixed amount off'),
         };
     }
 }

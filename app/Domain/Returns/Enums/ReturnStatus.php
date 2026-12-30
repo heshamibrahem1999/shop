@@ -13,11 +13,11 @@ enum ReturnStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Requested => 'Requested',
-            self::Approved => 'Approved — send the items back',
-            self::Rejected => 'Rejected',
-            self::Received => 'Received — refund pending',
-            self::Refunded => 'Refunded',
+            self::Requested => __('Requested'),
+            self::Approved => __('Approved — send the items back'),
+            self::Rejected => __('Rejected'),
+            self::Received => __('Received — refund pending'),
+            self::Refunded => __('Refunded'),
         };
     }
 

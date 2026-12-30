@@ -10,8 +10,8 @@ enum AccountType: string
     public function label(): string
     {
         return match ($this) {
-            self::Buyer => 'Buyer',
-            self::Seller => 'Seller',
+            self::Buyer => __('Buyer'),
+            self::Seller => __('Seller'),
         };
     }
 }

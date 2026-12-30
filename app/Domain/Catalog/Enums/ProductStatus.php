@@ -11,9 +11,9 @@ enum ProductStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Active => 'Active',
-            self::Archived => 'Archived',
+            self::Draft => __('Draft'),
+            self::Active => __('Active'),
+            self::Archived => __('Archived'),
         };
     }
 }

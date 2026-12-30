@@ -26,7 +26,7 @@ final class AddToCart extends Component
     {
         app(CartService::class)->add($this->product, $this->quantity);
 
-        session()->flash('status', "{$this->product->name} added to your cart.");
+        session()->flash('status', __(':name added to your cart.', ['name' => $this->product->name]));
 
         return redirect()->route('cart.index');
     }

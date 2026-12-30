@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#047857">
-    <meta name="description" content="Shop — everything you love, all in one place.">
-    <title>@yield('title', 'Shop — Everything you love')</title>
+    <title>@yield('title', __('Shop — Everything you love'))</title>
+    @include('layouts.partials.seo')
 
     {{-- Instrument Sans is self-hosted through Vite; no external font requests. --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -13,7 +13,7 @@
     @stack('styles')
 </head>
 <body class="shop-body antialiased">
-    <a class="shop-skip-link" href="#main-content">Skip to content</a>
+    <a class="shop-skip-link" href="#main-content">{{ __('Skip to content') }}</a>
 
     @if (session()->has('status'))
         <div class="shop-container" style="margin-top:1rem">

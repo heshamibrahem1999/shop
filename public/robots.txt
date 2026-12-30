@@ -1,2 +1,18 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /vendor
+Disallow: /checkout
+Disallow: /orders
+Disallow: /cart
+Disallow: /wishlist
+Disallow: /notifications
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /email/
+Disallow: /search/suggestions
+Disallow: /locale/
+Allow: /
+
+Sitemap: /sitemap.xml

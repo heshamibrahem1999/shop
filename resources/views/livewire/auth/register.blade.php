@@ -14,17 +14,17 @@
                 </h2>
                 <ul class="mt-8 space-y-4 text-sm leading-6 text-white/85">
                     @if ($this->isSeller())
-                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> Your own storefront, catalog and team workspace</li>
-                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> Orders from buyers across the marketplace</li>
-                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> Stores are reviewed before they start selling publicly</li>
+                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> {{ __('Your own storefront, catalog and team workspace') }}</li>
+                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> {{ __('Orders from buyers across the marketplace') }}</li>
+                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> {{ __('Stores are reviewed before they start selling publicly') }}</li>
                     @else
-                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> Browse products from trusted local stores</li>
-                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> Track every order from checkout to delivery</li>
-                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> Pay cash on delivery, no card needed</li>
+                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> {{ __('Browse products from trusted local stores') }}</li>
+                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> {{ __('Track every order from checkout to delivery') }}</li>
+                        <li class="flex gap-3"><span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">✓</span> {{ __('Pay cash on delivery, no card needed') }}</li>
                     @endif
                 </ul>
             </div>
-            <p class="mt-10 text-xs text-white/60">One email address per account. You can verify it right after signing up.</p>
+            <p class="mt-10 text-xs text-white/60">{{ __('One email address per account. You can verify it right after signing up.') }}</p>
         </aside>
 
         <div class="p-6 sm:p-10">
@@ -42,24 +42,24 @@
                 </p>
             </div>
 
-            <div class="mb-7 grid grid-cols-2 gap-3" role="group" aria-label="Account type">
+            <div class="mb-7 grid grid-cols-2 gap-3" role="group" aria-label="{{ __('Account type') }}">
                 <button type="button" wire:click="chooseAccountType('buyer')" aria-pressed="{{ $this->isSeller() ? 'false' : 'true' }}"
                     @class([
-                        'rounded-2xl border-2 p-4 text-left transition',
+                        'rounded-2xl border-2 p-4 text-start transition',
                         'border-brand-600 bg-brand-50' => ! $this->isSeller(),
                         'border-slate-200 bg-white hover:border-slate-300' => $this->isSeller(),
                     ])>
-                    <span class="block text-sm font-bold text-slate-950">I want to buy</span>
-                    <span class="mt-1 block text-xs leading-5 text-slate-500">Shopping, checkout and orders</span>
+                    <span class="block text-sm font-bold text-slate-950">{{ __('I want to buy') }}</span>
+                    <span class="mt-1 block text-xs leading-5 text-slate-500">{{ __('Shopping, checkout and orders') }}</span>
                 </button>
                 <button type="button" wire:click="chooseAccountType('seller')" aria-pressed="{{ $this->isSeller() ? 'true' : 'false' }}"
                     @class([
-                        'rounded-2xl border-2 p-4 text-left transition',
+                        'rounded-2xl border-2 p-4 text-start transition',
                         'border-slate-950 bg-slate-50' => $this->isSeller(),
                         'border-slate-200 bg-white hover:border-slate-300' => ! $this->isSeller(),
                     ])>
-                    <span class="block text-sm font-bold text-slate-950">I want to sell</span>
-                    <span class="mt-1 block text-xs leading-5 text-slate-500">Open a store on the marketplace</span>
+                    <span class="block text-sm font-bold text-slate-950">{{ __('I want to sell') }}</span>
+                    <span class="mt-1 block text-xs leading-5 text-slate-500">{{ __('Open a store on the marketplace') }}</span>
                 </button>
             </div>
             @error('account_type') <p class="mb-4 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -67,13 +67,13 @@
             <form wire:submit="register" class="space-y-5">
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="name" class="label">Full name</label>
+                        <label for="name" class="label">{{ __('Full name') }}</label>
                         <input id="name" type="text" wire:model="name" autocomplete="name" required
                             class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                         @error('name') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="email" class="label">Email address</label>
+                        <label for="email" class="label">{{ __('Email address') }}</label>
                         <input id="email" type="email" wire:model="email" autocomplete="email" required
                             class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                         @error('email') <p class="field-error">{{ $message }}</p> @enderror
@@ -82,16 +82,16 @@
 
                 @if ($this->isSeller())
                     <fieldset class="space-y-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                        <legend class="px-1 text-sm font-bold text-slate-900">Your store</legend>
+                        <legend class="px-1 text-sm font-bold text-slate-900">{{ __('Your store') }}</legend>
                         <div class="grid gap-5 sm:grid-cols-2">
                             <div>
-                                <label for="store_name" class="label">Store name</label>
+                                <label for="store_name" class="label">{{ __('Store name') }}</label>
                                 <input id="store_name" type="text" wire:model.live.debounce.300ms="store_name" required placeholder="Cairo Living"
                                     class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-950 focus:ring-4 focus:ring-slate-200">
                                 @error('store_name') <p class="field-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <label for="store_slug" class="label">Store address</label>
+                                <label for="store_slug" class="label">{{ __('Store address') }}</label>
                                 <div class="flex items-center rounded-2xl border border-slate-300 bg-white px-3.5 focus-within:border-slate-950 focus-within:ring-4 focus-within:ring-slate-200">
                                     <span class="text-sm text-slate-400">shop/</span>
                                     <input id="store_slug" type="text" wire:model="store_slug" required placeholder="cairo-living"
@@ -101,7 +101,7 @@
                             </div>
                         </div>
                         <div>
-                            <label for="store_phone" class="label">Store phone <span class="font-normal text-slate-400">(optional)</span></label>
+                            <label for="store_phone" class="label">{{ __('Store phone') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
                             <input id="store_phone" type="tel" wire:model="store_phone" autocomplete="tel"
                                 class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-950 focus:ring-4 focus:ring-slate-200">
                             @error('store_phone') <p class="field-error">{{ $message }}</p> @enderror
@@ -111,14 +111,14 @@
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="password" class="label">Password</label>
+                        <label for="password" class="label">{{ __('Password') }}</label>
                         <input id="password" type="password" wire:model="password" autocomplete="new-password" required
                             class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                         @error('password') <p class="field-error">{{ $message }}</p> @enderror
-                        <p class="mt-1.5 text-xs text-slate-500">Use at least 10 characters.</p>
+                        <p class="mt-1.5 text-xs text-slate-500">{{ __('Use at least 10 characters.') }}</p>
                     </div>
                     <div>
-                        <label for="password_confirmation" class="label">Confirm password</label>
+                        <label for="password_confirmation" class="label">{{ __('Confirm password') }}</label>
                         <input id="password_confirmation" type="password" wire:model="password_confirmation" autocomplete="new-password" required
                             class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                     </div>
@@ -131,13 +131,13 @@
                         'bg-slate-950 hover:bg-slate-800' => $this->isSeller(),
                     ])>
                     <span wire:loading.remove wire:target="register">{{ $this->isSeller() ? 'Create seller account and store' : 'Create buyer account' }}</span>
-                    <span wire:loading wire:target="register">Creating account…</span>
+                    <span wire:loading wire:target="register">{{ __('Creating account…') }}</span>
                 </button>
             </form>
 
             <p class="mt-6 text-center text-sm text-slate-600">
-                Already registered?
-                <a href="{{ route('login', $this->isSeller() ? ['type' => 'seller'] : []) }}" class="font-semibold text-brand-700 hover:text-brand-800">Sign in</a>
+                {{ __('Already registered?') }}
+                <a href="{{ route('login', $this->isSeller() ? ['type' => 'seller'] : []) }}" class="font-semibold text-brand-700 hover:text-brand-800">{{ __('Sign in') }}</a>
             </p>
         </div>
     </section>

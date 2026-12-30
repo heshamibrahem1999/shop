@@ -12,10 +12,10 @@ enum VendorStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending',
-            self::Active => 'Active',
-            self::Suspended => 'Suspended',
-            self::Rejected => 'Rejected',
+            self::Pending => __('Pending'),
+            self::Active => __('Active'),
+            self::Suspended => __('Suspended'),
+            self::Rejected => __('Rejected'),
         };
     }
 }

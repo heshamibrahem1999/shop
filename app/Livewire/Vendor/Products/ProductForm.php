@@ -166,7 +166,7 @@ final class ProductForm extends Component
             $validated['status'] === ProductStatus::Active->value
             && $this->vendor->status !== VendorStatus::Active
         ) {
-            $this->addError('status', 'Your store must be active before products can be published. Save it as a draft for now.');
+            $this->addError('status', __('Your store must be active before products can be published. Save it as a draft for now.'));
 
             return null;
         }

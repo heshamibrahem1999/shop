@@ -7,6 +7,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
+use App\Support\Seo\SeoData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -63,6 +64,28 @@ class StoreController extends Controller
             ->get();
 
         return view('storefront.store.show', [
+            'seo' => SeoData::make(
+                title: __(':name — Shop', ['name' => $vendor->name]),
+                description: __('Shop at :name — products, reviews and cash on delivery.', ['name' => $vendor->name]),
+                canonical: route('store.show', ['slug' => $vendor->slug]),
+                jsonLd: [
+                    [
+                        '@context' => 'https://schema.org',
+                        '@type' => 'Store',
+                        'name' => $vendor->name,
+                        'url' => route('store.show', ['slug' => $vendor->slug]),
+                        ...($ratingCount > 0 ? ['aggregateRating' => [
+                            '@type' => 'AggregateRating',
+                            'ratingValue' => $ratingAverage,
+                            'reviewCount' => $ratingCount,
+                        ]] : []),
+                    ],
+                    SeoData::breadcrumbs([
+                        ['name' => __('Home'), 'url' => route('home')],
+                        ['name' => $vendor->name, 'url' => route('store.show', ['slug' => $vendor->slug])],
+                    ]),
+                ],
+            ),
             'vendor' => $vendor,
             'products' => $products,
             'search' => $search,

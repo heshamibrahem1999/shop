@@ -3,7 +3,7 @@
     'tone' => 'dark',
 ])
 
-<a {{ $attributes->merge(['class' => 'shop-logo shop-logo--' . $tone . ' ' . $class]) }} href="{{ route('home') }}" aria-label="Shop homepage">
+<a {{ $attributes->merge(['class' => 'shop-logo shop-logo--' . $tone . ' ' . $class]) }} href="{{ route('home') }}" aria-label="{{ __('Shop homepage') }}">
     <span aria-hidden="true">Sh</span>
     <svg class="shop-logo__bag" viewBox="0 0 30 34" fill="none" aria-hidden="true" focusable="false">
         <path d="M8 11.5V8.8a7 7 0 0 1 14 0v2.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>

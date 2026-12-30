@@ -51,7 +51,7 @@ final class Index extends Component
 
         $product->delete();
 
-        session()->flash('status', 'Product deleted.');
+        session()->flash('status', __('Product deleted.'));
     }
 
     public function render(): View

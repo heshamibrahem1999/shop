@@ -60,7 +60,7 @@ final class Checkout extends Component
         $user = $this->user();
 
         if (app(CartService::class)->isEmpty()) {
-            session()->flash('status', 'Your cart is empty. Add something first.');
+            session()->flash('status', __('Your cart is empty. Add something first.'));
 
             return redirect()->route('cart.index');
         }

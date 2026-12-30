@@ -8,6 +8,7 @@ use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Storefront\Models\WishlistItem;
 use App\Support\Models\HasPublicId;
+use App\Support\Money\MoneyFormatter;
 use Brick\Money\Money;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -146,8 +147,19 @@ class Product extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
-            ->nonQueued()
-            ->width(600);
+            ->width(300)
+            ->height(300)
+            ->sharpen(10);
+
+        $this->addMediaConversion('card')
+            ->width(600)
+            ->height(600)
+            ->sharpen(10);
+
+        $this->addMediaConversion('large')
+            ->width(1200)
+            ->height(1200)
+            ->sharpen(10);
     }
 
     /**
@@ -289,23 +301,47 @@ class Product extends Model implements HasMedia
         return $this->stock_quantity <= $this->effectiveLowStockThreshold();
     }
 
-    public function imageUrl(): ?string
+    public function imageUrl(?string $conversion = null): ?string
     {
         $media = $this->getFirstMedia('images');
 
-        return $media?->getUrl() ?: null;
+        if ($media === null) {
+            return null;
+        }
+
+        if ($conversion !== null && $media->hasGeneratedConversion($conversion)) {
+            return $media->getUrl($conversion);
+        }
+
+        return $media->getUrl() ?: null;
+    }
+
+    /**
+     * Responsive srcset for the product image from the generated
+     * conversions, falling back to the original when conversions have
+     * not been generated yet (queued conversions, seeded media).
+     */
+    public function imageSrcset(): ?string
+    {
+        $media = $this->getFirstMedia('images');
+
+        if ($media === null) {
+            return null;
+        }
+
+        $candidates = [];
+
+        foreach (['thumb' => 300, 'card' => 600, 'large' => 1200] as $conversion => $width) {
+            if ($media->hasGeneratedConversion($conversion)) {
+                $candidates[] = $media->getUrl($conversion).' '.$width.'w';
+            }
+        }
+
+        return $candidates === [] ? null : implode(', ', $candidates);
     }
 
     private function formatMoney(Money $money): string
     {
-        $symbol = match ($money->getCurrency()->getCurrencyCode()) {
-            'USD' => '$',
-            'EGP' => 'EGP ',
-            default => $money->getCurrency()->getCurrencyCode().' ',
-        };
-
-        $amount = $money->getAmount()->toFloat();
-
-        return $symbol.number_format($amount, fmod($amount, 1.0) === 0.0 ? 0 : 2);
+        return MoneyFormatter::format($money);
     }
 }

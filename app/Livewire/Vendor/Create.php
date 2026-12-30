@@ -84,7 +84,7 @@ final class Create extends Component
             CreateVendorData::fromValidated($validated),
         );
 
-        session()->flash('status', 'Your store application has been created and is pending review.');
+        session()->flash('status', __('Your store application has been created and is pending review.'));
 
         return redirect()->route('vendor.dashboard', ['vendor' => $vendor->public_id]);
     }

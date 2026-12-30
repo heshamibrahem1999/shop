@@ -95,7 +95,7 @@ final class ResetPassword extends Component
             ]);
         }
 
-        session()->flash('status', 'Your password has been reset. Sign in with your new password.');
+        session()->flash('status', __('Your password has been reset. Sign in with your new password.'));
 
         return redirect()->route('login');
     }
