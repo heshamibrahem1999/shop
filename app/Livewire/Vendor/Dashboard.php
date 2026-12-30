@@ -90,6 +90,9 @@ final class Dashboard extends Component
 
         Gate::authorize('view', $vendor);
 
+        // The blade reads the public property, so keep the counted model there.
+        $this->vendor = $vendor;
+
         $lowStockProducts = $vendor->products()
             ->where('status', ProductStatus::Active->value)
             ->orderBy('stock_quantity')

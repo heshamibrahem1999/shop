@@ -27,14 +27,13 @@
             >
         </template>
         <div class="shop-hero__image-shade"></div>
-        <div class="shop-hero__image-brand"><x-storefront.logo tone="dark" /></div>
     </div>
 
     <div class="shop-hero__copy">
         <span class="shop-hero__eyebrow">{{ __('Welcome to Shop') }}</span>
         <h1>{{ __('Everything you') }} <em>{{ __('Love') }}</em><br>{{ __('all in one place') }}</h1>
         <p>{{ __('Discover everyday essentials, inspiring finds and the brands you love.') }}</p>
-        <a class="shop-button shop-button--dark" href="#products">
+        <a class="shop-button shop-button--brand" href="#products">
             {{ __('Explore All Products') }}
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>

@@ -3,100 +3,8 @@
 @section('title', __('Shop — Everything you love, all in one place'))
 
 @section('content')
-<header class="shop-header-wrap">
-    <div class="shop-header">
-        <x-storefront.logo class="shop-header__logo" />
-
-        <nav class="shop-nav" aria-label="{{ __('Main navigation') }}">
-            <a class="shop-nav__item is-active" href="{{ route('home') }}" aria-current="page">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" fill="currentColor"/></svg>
-                <span>{{ __('Home') }}</span>
-            </a>
-            <a class="shop-nav__item" href="{{ route('products.index') }}">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/></svg>
-                <span>{{ __('Categories') }}</span>
-            </a>
-            <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z" fill="currentColor"/></svg>
-                <span>{{ __('Deals') }}</span>
-            </a>
-            <a class="shop-nav__item" href="{{ route('wishlist.index') }}">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.6 4.6 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                <span>{{ __('Saved') }}</span>
-            </a>
-            <a class="shop-nav__item" href="{{ route('compare.index') }}">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3v18M8 7 4.5 10.5M8 7l3.5 3.5M16 21V3M16 17l3.5-3.5M16 17l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>{{ __('Compare') }}</span>
-            </a>
-            @auth
-                <a class="shop-nav__item" href="{{ route('notifications.index') }}" aria-label="{{ __('Notifications, :count unread', ['count' => auth()->user()->unreadNotifications()->count()]) }}">
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 5-1.5 6.5-1.5 6.5h15S18 14 18 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    <span>{{ __('Alerts') }}{{ auth()->user()->unreadNotifications()->count() > 0 ? ' ('.auth()->user()->unreadNotifications()->count().')' : '' }}</span>
-                </a>
-            @endauth
-            <a class="shop-nav__item" href="{{ route('cart.index') }}">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg>
-                <span>{{ __('Cart') }} ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span>
-            </a>
-            <a class="shop-nav__item" href="{{ auth()->check() && auth()->user()->isSeller() ? route('vendor.index') : (auth()->check() ? route('orders.index') : route('login')) }}">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <span>{{ __('Profile') }}</span>
-            </a>
-        </nav>
-
-        <x-locale-switcher />
-        <div class="shop-header__actions" x-data="shopTheme()" x-init="init()">
-            <button type="button" class="shop-theme-toggle" x-on:click="toggle()" :aria-label="dark ? '{{ __('Switch to light theme') }}' : '{{ __('Switch to dark theme') }}'" :aria-pressed="dark">
-                <svg x-show="!dark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <svg x-show="dark" x-cloak viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-        </div>
-    </div>
-</header>
-
 <main id="main-content" class="shop-main">
-    <div class="shop-container">
-        <div class="shop-search-strip">
-            <form method="GET" action="{{ route('products.index') }}" role="search" style="position:relative"
-                x-data="shopSearchSuggestions('{{ route('search.suggestions') }}')" x-on:click.outside="close()" x-on:keydown.escape="close()">
-                <label class="sr-only" for="home-search">{{ __('Search products') }}</label>
-                <input id="home-search" type="search" name="q" placeholder="{{ __('Search products, categories and stores…') }}"
-                    x-model="query" x-on:input="onInput()" x-on:focus="if (hasResults) open = true" autocomplete="off" aria-autocomplete="list" :aria-expanded="open">
-                <button type="submit">{{ __('Search') }}</button>
-                <div x-show="open && hasResults" x-cloak role="listbox" aria-label="{{ __('Search suggestions') }}"
-                    class="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-3xl border border-slate-200 bg-white text-start shadow-[0_18px_50px_rgba(15,45,30,0.16)]">
-                    <template x-for="product in products" :key="product.url">
-                        <a :href="product.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
-                            <img width="40" height="40" x-show="product.image" :src="product.image" alt="" class="h-10 w-10 rounded-xl bg-slate-50 object-contain p-1">
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate font-semibold text-slate-900" x-text="product.name"></span>
-                                <span class="block truncate text-xs text-slate-500" x-text="product.vendor"></span>
-                            </span>
-                            <span class="font-bold text-brand-800" x-text="product.price"></span>
-                        </a>
-                    </template>
-                    <template x-for="category in categories" :key="category.url">
-                        <a :href="category.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
-                            <span class="badge badge-brand">{{ __('Category') }}</span>
-                            <span class="font-semibold text-slate-900" x-text="category.name"></span>
-                        </a>
-                    </template>
-                    <template x-for="vendor in vendors" :key="vendor.url">
-                        <a :href="vendor.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
-                            <span class="badge badge-brand">{{ __('Store') }}</span>
-                            <span class="font-semibold text-slate-900" x-text="vendor.name"></span>
-                        </a>
-                    </template>
-                </div>
-            </form>
-            <nav class="shop-category-chips" aria-label="{{ __('Popular categories') }}">
-                <a class="is-deals" href="{{ route('products.index', ['deals' => 1]) }}">{{ __('⚡ Flash deals') }}</a>
-                @foreach ($categories->take(5) as $chipCategory)
-                    <a href="{{ route('products.index', ['category' => $chipCategory->slug]) }}">{{ $chipCategory->name }}</a>
-                @endforeach
-            </nav>
-        </div>
-
+    <div class="shop-container mt-6">
         <x-storefront.hero-slider :slides="$homepage['heroSlides']" />
 
         <section id="categories" class="shop-section shop-categories-section" aria-labelledby="categories-title">
@@ -238,25 +146,4 @@
     </div>
 </main>
 
-<footer class="shop-footer">
-    <div class="shop-footer__inner">
-        <div class="shop-footer__brand">
-            <x-storefront.logo />
-            <p>{{ __('Your everyday marketplace') }}<br>{{ __('for everything you love.') }}</p>
-        </div>
-        <div class="shop-footer__links" aria-label="{{ __('Footer navigation') }}">
-            <a href="{{ route('products.index') }}">{{ __('Products') }}</a>
-            <a href="{{ route('products.index', ['deals' => 1]) }}">{{ __('Deals') }}</a>
-            <a href="{{ route('register', ['type' => 'seller']) }}">{{ __('Sell on Shop') }}</a>
-            <a href="{{ route('orders.index') }}">{{ __('My orders') }}</a>
-        </div>
-        <div class="shop-footer__social" aria-label="{{ __('Social media links') }}">
-            <a href="#instagram" aria-label="Instagram">◎</a>
-            <a href="#facebook" aria-label="Facebook">f</a>
-            <a href="#tiktok" aria-label="TikTok">♪</a>
-            <a href="#youtube" aria-label="YouTube">▶</a>
-        </div>
-    </div>
-    <p class="shop-footer__copyright">© {{ date('Y') }} Shop. All rights reserved.</p>
-</footer>
 @endsection

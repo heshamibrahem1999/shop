@@ -23,7 +23,7 @@
     <main class="invoice-sheet card mx-auto my-6 max-w-3xl p-8 sm:p-10">
         <header class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
             <div>
-                <p class="text-2xl font-extrabold tracking-tight text-slate-950">Shop<span class="text-brand-600">.</span></p>
+                <x-storefront.logo />
                 <p class="mt-1 text-sm text-slate-500">{{ $order->vendor->name }}</p>
                 @if ($order->vendor->email)
                     <p class="text-sm text-slate-500">{{ $order->vendor->email }}</p>

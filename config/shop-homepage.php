@@ -12,12 +12,8 @@
 return [
     'heroSlides' => [
         ['image' => 'assets/images/hero/hero-01.webp', 'alt' => 'Online shopping cart with parcels and shopping bags'],
-        ['image' => 'assets/images/hero/hero-02.webp', 'alt' => 'Traditional homeware and decorative kitchen products'],
         ['image' => 'assets/images/hero/hero-03.webp', 'alt' => 'Colorful shopping bags from a retail store'],
-        ['image' => 'assets/images/hero/hero-04.webp', 'alt' => 'Handmade necklaces and accessories on display'],
-        ['image' => 'assets/images/hero/hero-05.webp', 'alt' => 'Paper shopping bag against a blue background'],
         ['image' => 'assets/images/hero/hero-06.webp', 'alt' => 'Customer enjoying a shopping trip'],
-        ['image' => 'assets/images/hero/hero-07.webp', 'alt' => 'Customer with colorful shopping bags'],
         ['image' => 'assets/images/hero/hero-08.webp', 'alt' => 'Colorful wallets and accessories on store shelves'],
     ],
 

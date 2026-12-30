@@ -3,32 +3,8 @@
 @section('title', __(':name — Shop', ['name' => $vendor->name]))
 
 @section('content')
-<header class="shop-header-wrap">
-    <div class="shop-header">
-        <x-storefront.logo class="shop-header__logo" />
-        <nav class="shop-nav" aria-label="{{ __('Main navigation') }}">
-            <a class="shop-nav__item" href="{{ route('home') }}"><span>{{ __('Home') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('products.index') }}"><span>{{ __('Products') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>{{ __('Deals') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('wishlist.index') }}"><span>{{ __('Saved') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('compare.index') }}"><span>{{ __('Compare') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('cart.index') }}"><span>{{ __('Cart') }} ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span></a>
-            @auth
-                @if (auth()->user()->isSeller())
-                    <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>{{ __('My stores') }}</span></a>
-                @else
-                    <a class="shop-nav__item" href="{{ route('orders.index') }}"><span>{{ __('My orders') }}</span></a>
-                @endif
-            @else
-                <a class="shop-nav__item" href="{{ route('login') }}"><span>{{ __('Sign in') }}</span></a>
-            @endauth
-        </nav>
-        <x-locale-switcher />
-    </div>
-</header>
-
 <main id="main-content" class="shop-main">
-    <div class="shop-container">
+    <div class="shop-container mt-6">
         <section class="mt-6 overflow-hidden rounded-3xl text-white shadow-[0_18px_50px_rgba(2,44,34,0.25)]" style="background:linear-gradient(120deg,#022c22,#065f46 60%,#047857)" aria-labelledby="store-title">
             <div class="flex flex-wrap items-center gap-5 p-6 sm:p-10">
                 <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 text-3xl font-extrabold" aria-hidden="true">{{ mb_strtoupper(mb_substr($vendor->name, 0, 1)) }}</span>

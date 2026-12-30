@@ -962,5 +962,11 @@
     "← Orders": "→ الطلبات",
     "← Products": "← المنتجات",
     "⚡ Deals only": "⚡ العروض فقط",
-    "⚡ Flash deals": "⚡ العروض الخاطفة"
+    "⚡ Flash deals": "⚡ العروض الخاطفة",
+    "Filters": "الفلاتر",
+    "Have a coupon code?": "عندك كود خصم؟",
+    "Have a gift card?": "عندك بطاقة هدية؟",
+    "+ Add product": "+ إضافة منتج",
+    "View orders": "عرض الطلبات",
+    "Only a few days with orders so far — the chart fills in as orders come in.": "أيام قليلة فيها طلبات حتى الآن — الرسم هيتملى مع وصول الطلبات."
 }

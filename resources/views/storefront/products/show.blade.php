@@ -3,32 +3,8 @@
 @section('title', __(':name — Shop', ['name' => $product->name]))
 
 @section('content')
-<header class="shop-header-wrap">
-    <div class="shop-header">
-        <x-storefront.logo class="shop-header__logo" />
-        <nav class="shop-nav" aria-label="{{ __('Main navigation') }}">
-            <a class="shop-nav__item" href="{{ route('home') }}"><span>{{ __('Home') }}</span></a>
-            <a class="shop-nav__item is-active" href="{{ route('products.index') }}" aria-current="page"><span>{{ __('Products') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>{{ __('Deals') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('wishlist.index') }}"><span>{{ __('Saved') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('compare.index') }}"><span>{{ __('Compare') }}</span></a>
-            <a class="shop-nav__item" href="{{ route('cart.index') }}"><span>{{ __('Cart') }} ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span></a>
-            @auth
-                @if (auth()->user()->isSeller())
-                    <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>{{ __('My stores') }}</span></a>
-                @else
-                    <a class="shop-nav__item" href="{{ route('orders.index') }}"><span>{{ __('My orders') }}</span></a>
-                @endif
-            @else
-                <a class="shop-nav__item" href="{{ route('login') }}"><span>{{ __('Sign in') }}</span></a>
-            @endauth
-        </nav>
-        <x-locale-switcher />
-    </div>
-</header>
-
 <main id="main-content" class="shop-main">
-    <div class="shop-container">
+    <div class="shop-container mt-6">
         <p class="mt-6 text-sm text-slate-500">
             <a href="{{ route('products.index') }}" class="font-medium transition hover:text-slate-900">{{ __('Products') }}</a>
             <span aria-hidden="true"> / </span>
@@ -38,7 +14,7 @@
         <section class="mt-6 grid gap-8 card p-6 md:grid-cols-2 md:p-8" aria-labelledby="product-title">
             <div>
                 @if ($product->imageUrl())
-                    <img src="{{ $product->imageUrl('large') }}" @if ($product->imageSrcset()) srcset="{{ $product->imageSrcset() }}" sizes="(max-width: 768px) 100vw, 600px" @endif width="1200" height="1200" alt="{{ $product->name }}" fetchpriority="high" decoding="async" class="aspect-square w-full rounded-3xl bg-slate-50 object-contain p-8">
+                    <img src="{{ $product->imageUrl('large') }}" @if ($product->imageSrcset()) srcset="{{ $product->imageSrcset() }}" sizes="(max-width: 768px) 100vw, 600px" @endif width="1200" height="1200" alt="{{ $product->name }}" fetchpriority="high" decoding="async" class="aspect-[4/3] w-full rounded-3xl bg-slate-50 object-cover object-[center_72%]">
                 @else
                     <span class="flex aspect-square w-full items-center justify-center rounded-2xl bg-slate-100 text-sm font-semibold text-slate-400">{{ __('No image') }}</span>
                 @endif
@@ -55,13 +31,6 @@
                     @endif
                 </p>
 
-                <p class="mt-6 flex items-baseline gap-3">
-                    <span class="text-4xl font-extrabold tracking-tight text-brand-800">{{ $product->formattedEffectivePrice() }}</span>
-                    @if ($product->formattedWasPrice())
-                        <del class="text-lg text-slate-400">{{ $product->formattedWasPrice() }}</del>
-                        <span class="badge badge-deal">-{{ $product->discountPercentage() }}%</span>
-                    @endif
-                </p>
 
                 @if ($product->reviewsCount() > 0)
                     <p class="mt-3 text-sm font-semibold text-amber-600">

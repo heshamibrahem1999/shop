@@ -13,7 +13,7 @@
     @livewireStyles
     @stack('styles')
 </head>
-<body class="shop-body antialiased">
+<body class="shop-body flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
     <a class="shop-skip-link" href="#main-content">{{ __('Skip to content') }}</a>
 
     @if (session()->has('status'))
@@ -22,7 +22,13 @@
         </div>
     @endif
 
-    @yield('content')
+    @include('layouts.partials.site-header')
+
+    <div class="flex-1">
+        @yield('content')
+    </div>
+
+    @include('layouts.partials.site-footer')
 
     @stack('scripts')
     @if (class_exists(\Livewire\Livewire::class))

@@ -51,11 +51,17 @@
         </div>
     @endif
 
-    <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <section class="stat-card">
-            <p class="stat-card__label">{{ __('Store status') }}</p>
-            <p class="stat-card__value">{{ str($vendor->status->value)->headline() }}</p>
-            <p class="mt-1 text-xs text-slate-500">{{ __('Current marketplace review state') }}</p>
+            <p class="stat-card__label">{{ __('Products') }}</p>
+            <p class="stat-card__value">{{ $vendor->products_count }}</p>
+            <a href="{{ route('vendor.products.create', ['vendor' => $vendor->public_id]) }}" class="mt-2 inline-flex text-sm font-semibold text-brand-800 transition hover:text-brand-900">{{ __('+ Add product') }}</a>
+        </section>
+
+        <section class="stat-card">
+            <p class="stat-card__label">{{ __('Orders') }}</p>
+            <p class="stat-card__value">{{ $vendor->orders_count }}</p>
+            <a href="{{ route('vendor.orders.index', ['vendor' => $vendor->public_id]) }}" class="mt-2 inline-flex text-sm font-semibold text-brand-800 transition hover:text-brand-900">{{ __('View orders') }}</a>
         </section>
 
         <section class="stat-card">

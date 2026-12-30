@@ -136,7 +136,9 @@
                     </li>
                 @endforeach
             </ul>
-            <div class="mt-6 border-t border-slate-100 pt-5">
+            <details class="group mt-6 border-t border-slate-100 pt-4" @if ($applied_coupon_code || $couponPreviewError) open @endif>
+                <summary class="cursor-pointer list-none text-sm font-semibold text-brand-800 marker:hidden">{{ __('Have a coupon code?') }}</summary>
+                <div class="mt-3">
                 <label for="coupon_code" class="label">{{ __('Coupon code') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
                 @if ($applied_coupon_code && $couponPreview)
                     <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
@@ -155,7 +157,8 @@
                 @if ($couponPreviewError)
                     <p class="field-error">{{ $couponPreviewError }}</p>
                 @endif
-            </div>
+                </div>
+            </details>
 
             @if ($loyaltyBalance > 0)
                 <div class="mt-6 border-t border-slate-100 pt-5">
@@ -177,7 +180,9 @@
                 </div>
             @endif
 
-            <div class="mt-6 border-t border-slate-100 pt-5">
+            <details class="group mt-4 border-t border-slate-100 pt-4" @if ($applied_gift_card_code) open @endif>
+                <summary class="cursor-pointer list-none text-sm font-semibold text-brand-800 marker:hidden">{{ __('Have a gift card?') }}</summary>
+                <div class="mt-3">
                 <label for="gift_card_code" class="label">{{ __('Gift card') }} <span class="font-normal text-slate-400">{{ __('(optional)') }}</span></label>
                 @if ($applied_gift_card_code && $giftCardPreview)
                     <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
@@ -195,7 +200,8 @@
                     </div>
                 @endif
                 @error('gift_card_code') <p class="field-error">{{ $message }}</p> @enderror
-            </div>
+                </div>
+            </details>
 
             <dl class="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm">
                 @foreach ($totalsByCurrency as $currency => $minor)
@@ -223,8 +229,8 @@
                     @endif
                     @foreach (collect($shippingPreview)->where('currency', $currency) as $shippingLine)
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="text-slate-500">Shipping · {{ $shippingLine['vendor_name'] }}{{ $shippingLine['zone_name'] ? ' ('.$shippingLine['zone_name'].')' : '' }}</dt>
-                            <dd class="font-semibold {{ $shippingLine['fee_minor'] === 0 ? 'text-emerald-700' : 'text-slate-950' }}">{{ $shippingLine['fee_minor'] === 0 ? 'Free' : \App\Support\Money\MoneyFormatter::formatMinor($shippingLine['fee_minor'], $currency) }}</dd>
+                            <dt class="min-w-0 text-slate-500">Shipping · {{ $shippingLine['vendor_name'] }}{{ $shippingLine['zone_name'] ? ' ('.$shippingLine['zone_name'].')' : '' }}</dt>
+                            <dd class="shrink-0 ps-3 font-semibold {{ $shippingLine['fee_minor'] === 0 ? 'text-emerald-700' : 'text-slate-950' }}">{{ $shippingLine['fee_minor'] === 0 ? 'Free' : \App\Support\Money\MoneyFormatter::formatMinor($shippingLine['fee_minor'], $currency) }}</dd>
                         </div>
                     @endforeach
                     <div class="flex items-center justify-between">

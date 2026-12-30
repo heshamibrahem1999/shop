@@ -59,7 +59,7 @@
             <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight + 34 }}" class="mt-5 w-full" role="img"
                 aria-label="{{ __('Bar chart of orders placed per day for the last 14 days') }}">
                 @foreach ($stats['days'] as $index => $day)
-                    @php($barHeight = max(2, (int) round($day['orders'] / $maxOrders * $chartHeight)))
+                    @php($barHeight = $day['orders'] > 0 ? max(6, (int) round($day['orders'] / $maxOrders * $chartHeight)) : 2)
                     @php($x = $index * $barSlot + $barSlot * 0.18)
                     @php($barWidth = $barSlot * 0.64)
                     <rect x="{{ $x }}" y="{{ $chartHeight - $barHeight }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="5" fill="#0f766e">
@@ -68,8 +68,14 @@
                     <text x="{{ $x + $barWidth / 2 }}" y="{{ $chartHeight + 16 }}" text-anchor="middle" font-size="10" fill="#64748b">{{ $day['label'] }}</text>
                     <text x="{{ $x + $barWidth / 2 }}" y="{{ $chartHeight + 30 }}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">{{ $day['orders'] }}</text>
                 @endforeach
+                @foreach ([0.25, 0.5, 0.75] as $gridFraction)
+                    <line x1="0" y1="{{ $chartHeight * (1 - $gridFraction) }}" x2="{{ $chartWidth }}" y2="{{ $chartHeight * (1 - $gridFraction) }}" stroke="#eef2f0" stroke-width="1"/>
+                @endforeach
                 <line x1="0" y1="{{ $chartHeight }}" x2="{{ $chartWidth }}" y2="{{ $chartHeight }}" stroke="#e2e8f0" stroke-width="1"/>
             </svg>
+            @if (collect($stats['days'])->where('orders', '>', 0)->count() <= 2)
+                <p class="mt-2 text-xs text-slate-500">{{ __('Only a few days with orders so far — the chart fills in as orders come in.') }}</p>
+            @endif
         </section>
 
         <section class="card p-6" aria-labelledby="revenue-chart-title">
@@ -84,7 +90,7 @@
                 <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight + 34 }}" class="mt-2 w-full" role="img"
                     aria-label="{{ __('Bar chart of collected revenue in :currency per day for the last 14 days', ['currency' => $currency]) }}">
                     @foreach ($series as $index => $day)
-                        @php($barHeight = max(2, (int) round($day['revenue_minor'] / $maxRevenue * $chartHeight)))
+                        @php($barHeight = $day['revenue_minor'] > 0 ? max(6, (int) round($day['revenue_minor'] / $maxRevenue * $chartHeight)) : 2)
                         @php($x = $index * $barSlot + $barSlot * 0.18)
                         @php($barWidth = $barSlot * 0.64)
                         <rect x="{{ $x }}" y="{{ $chartHeight - $barHeight }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="5" fill="#047857">

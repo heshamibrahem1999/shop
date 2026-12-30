@@ -37,6 +37,11 @@
         @apply outline-2 outline-offset-2 outline-brand-600;
     }
 
+    input[type='radio'],
+    input[type='checkbox'] {
+        accent-color: var(--color-brand-700);
+    }
+
     ::selection {
         @apply bg-brand-200 text-brand-900;
     }
@@ -183,3 +188,11 @@
     display: inline-block;
     transform: scaleX(-1);
 }
+
+/* Single-row scrollable tab/chip rows (admin nav, category rows). */
+.scroll-row {
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+.scroll-row::-webkit-scrollbar { height: 4px; }
+.scroll-row::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
