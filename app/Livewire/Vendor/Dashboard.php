@@ -40,6 +40,7 @@ final class Dashboard extends Component
                 'memberships as active_members_count' => fn (Builder $query) => $query
                     ->where('status', $activeStatus),
                 'products',
+                'orders',
             ])
             ->findOrFail($this->vendor->getKey());
 

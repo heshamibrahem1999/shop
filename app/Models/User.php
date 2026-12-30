@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Domain\Identity\Enums\AccountType;
 use App\Domain\Identity\Models\Address;
+use App\Domain\Ordering\Models\Cart;
+use App\Domain\Ordering\Models\Order;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Models\VendorMembership;
 use Database\Factories\UserFactory;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -58,6 +61,16 @@ class User extends Authenticatable implements MustVerifyEmail
             ->as('membership')
             ->withPivot(['id', 'status', 'invited_by_user_id', 'joined_at'])
             ->withTimestamps();
+    }
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function addresses(): HasMany

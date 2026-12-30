@@ -4,7 +4,9 @@ namespace App\Domain\Identity\Models;
 
 use App\Models\User;
 use App\Support\Models\HasPublicId;
+use Database\Factories\AddressFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,7 +26,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Address extends Model
 {
-    use HasPublicId;
+    /** @use HasFactory<AddressFactory> */
+    use HasFactory, HasPublicId;
+
+    protected static function newFactory(): AddressFactory
+    {
+        return AddressFactory::new();
+    }
 
     protected function casts(): array
     {

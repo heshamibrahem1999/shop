@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Livewire\Storefront;
+
+use App\Application\Ordering\CartService;
+use App\Domain\Catalog\Models\Product;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+#[Title('Your cart')]
+final class CartPage extends Component
+{
+    public function increment(int $productId): void
+    {
+        $cart = app(CartService::class);
+        $line = $cart->lines()->first(fn ($line): bool => $line->product->getKey() === $productId);
+
+        if ($line !== null) {
+            $cart->updateQuantity($line->product, $line->quantity + 1);
+        }
+    }
+
+    public function decrement(int $productId): void
+    {
+        $cart = app(CartService::class);
+        $line = $cart->lines()->first(fn ($line): bool => $line->product->getKey() === $productId);
+
+        if ($line !== null) {
+            $cart->updateQuantity($line->product, $line->quantity - 1);
+        }
+    }
+
+    public function setQuantity(int $productId, int $quantity): void
+    {
+        $product = Product::query()->find($productId);
+
+        if ($product !== null) {
+            app(CartService::class)->updateQuantity($product, $quantity);
+        }
+    }
+
+    public function remove(int $productId): void
+    {
+        $product = Product::query()->find($productId);
+
+        if ($product !== null) {
+            app(CartService::class)->remove($product);
+        }
+    }
+
+    public function render(): View
+    {
+        $cart = app(CartService::class);
+
+        return view('livewire.storefront.cart-page', [
+            'lines' => $cart->lines(),
+            'totalsByCurrency' => $cart->totalsByCurrency(),
+        ]);
+    }
+}

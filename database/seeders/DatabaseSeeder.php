@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -41,6 +42,24 @@ class DatabaseSeeder extends Seeder
 
         $seller->forceFill(['email_verified_at' => now()])->save();
         $buyer->forceFill(['email_verified_at' => now()])->save();
+
+        $buyer->addresses()->firstOrCreate(
+            ['label' => 'Home'],
+            [
+                // Model events are disabled while seeding, so the public
+                // id that HasPublicId normally generates is set here.
+                'public_id' => (string) Str::ulid(),
+                'recipient_name' => 'Demo Buyer',
+                'phone' => '+201000000000',
+                'country_code' => 'EG',
+                'state' => 'Alexandria',
+                'city' => 'Alexandria',
+                'postal_code' => '21500',
+                'address_line_1' => '12 Corniche Road',
+                'is_default_shipping' => true,
+                'is_default_billing' => true,
+            ],
+        );
 
         $this->call(CatalogSeeder::class);
     }

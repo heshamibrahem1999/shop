@@ -20,11 +20,11 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z" fill="currentColor"/></svg>
                 <span>Deals</span>
             </a>
-            <span class="shop-nav__item shop-nav__item--disabled" aria-disabled="true" title="Cart is not available yet">
+            <a class="shop-nav__item" href="{{ route('cart.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg>
-                <span>Cart</span>
-            </span>
-            <a class="shop-nav__item" href="{{ auth()->check() && auth()->user()->isSeller() ? route('vendor.index') : (auth()->check() ? route('products.index') : route('login')) }}">
+                <span>Cart ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span>
+            </a>
+            <a class="shop-nav__item" href="{{ auth()->check() && auth()->user()->isSeller() ? route('vendor.index') : (auth()->check() ? route('orders.index') : route('login')) }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span>Profile</span>
             </a>

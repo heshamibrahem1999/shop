@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Domain\Ordering\Models;
+
+use App\Domain\Identity\Models\Address;
+use App\Domain\Ordering\Enums\OrderStatus;
+use App\Domain\Ordering\Enums\PaymentMethod;
+use App\Domain\Sellers\Models\Vendor;
+use App\Models\User;
+use App\Support\Models\HasPublicId;
+use App\Support\Money\MoneyFormatter;
+use Brick\Money\Money;
+use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * @property OrderStatus $status
+ * @property PaymentMethod $payment_method
+ */
+#[Fillable([
+    'user_id',
+    'vendor_id',
+    'address_id',
+    'status',
+    'payment_method',
+    'payment_status',
+    'currency',
+    'subtotal_minor',
+    'shipping_minor',
+    'total_minor',
+    'recipient_name',
+    'phone',
+    'country_code',
+    'state',
+    'city',
+    'postal_code',
+    'address_line_1',
+    'address_line_2',
+    'notes',
+    'confirmed_at',
+    'shipped_at',
+    'delivered_at',
+    'cancelled_at',
+])]
+class Order extends Model
+{
+    /** @use HasFactory<OrderFactory> */
+    use HasFactory, HasPublicId;
+
+    protected static function newFactory(): OrderFactory
+    {
+        return OrderFactory::new();
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'payment_method' => PaymentMethod::class,
+            'subtotal_minor' => 'integer',
+            'shipping_minor' => 'integer',
+            'total_minor' => 'integer',
+            'confirmed_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'delivered_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
+    public function address(): BelongsTo
+    {
+        return $this->belongsTo(Address::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function reference(): string
+    {
+        return '#'.str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
+    }
+
+    public function subtotal(): Money
+    {
+        return Money::ofMinor($this->subtotal_minor, $this->currency);
+    }
+
+    public function shipping(): Money
+    {
+        return Money::ofMinor($this->shipping_minor, $this->currency);
+    }
+
+    public function total(): Money
+    {
+        return Money::ofMinor($this->total_minor, $this->currency);
+    }
+
+    public function formattedSubtotal(): string
+    {
+        return MoneyFormatter::format($this->subtotal());
+    }
+
+    public function formattedShipping(): string
+    {
+        return MoneyFormatter::format($this->shipping());
+    }
+
+    public function formattedTotal(): string
+    {
+        return MoneyFormatter::format($this->total());
+    }
+
+    public function itemCount(): int
+    {
+        return (int) $this->items->sum('quantity');
+    }
+}

@@ -19,6 +19,10 @@
             </a>
 
             <nav aria-label="Main navigation" class="flex items-center gap-3 text-sm font-medium sm:gap-5">
+                <a href="{{ route('cart.index') }}" class="text-slate-600 transition hover:text-slate-950">
+                    Cart
+                    <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-orange-500 px-1.5 py-0.5 text-xs font-bold text-white">{{ app(\App\Application\Ordering\CartService::class)->count() }}</span>
+                </a>
                 @auth
                     @if (auth()->user()->isSeller())
                         <a href="{{ route('vendor.index') }}" class="text-slate-600 transition hover:text-slate-950">
@@ -28,8 +32,11 @@
                             Create a store
                         </a>
                     @else
-                        <a href="{{ route('products.index') }}" class="text-slate-600 transition hover:text-slate-950">
+                        <a href="{{ route('products.index') }}" class="hidden text-slate-600 transition hover:text-slate-950 sm:inline">
                             Products
+                        </a>
+                        <a href="{{ route('orders.index') }}" class="text-slate-600 transition hover:text-slate-950">
+                            My orders
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">

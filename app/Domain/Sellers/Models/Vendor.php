@@ -3,6 +3,7 @@
 namespace App\Domain\Sellers\Models;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Ordering\Models\Order;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Models\User;
@@ -51,6 +52,11 @@ class Vendor extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function createdBy(): BelongsTo

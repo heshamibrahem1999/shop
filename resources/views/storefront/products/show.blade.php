@@ -10,9 +10,12 @@
             <a class="shop-nav__item" href="{{ route('home') }}"><span>Home</span></a>
             <a class="shop-nav__item is-active" href="{{ route('products.index') }}" aria-current="page"><span>Products</span></a>
             <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>Deals</span></a>
+            <a class="shop-nav__item" href="{{ route('cart.index') }}"><span>Cart ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span></a>
             @auth
                 @if (auth()->user()->isSeller())
                     <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>My stores</span></a>
+                @else
+                    <a class="shop-nav__item" href="{{ route('orders.index') }}"><span>My orders</span></a>
                 @endif
             @else
                 <a class="shop-nav__item" href="{{ route('login') }}"><span>Sign in</span></a>
@@ -65,10 +68,7 @@
                     <p class="mt-6 leading-7 text-slate-600">{{ $product->description }}</p>
                 @endif
 
-                <button type="button" disabled title="Cart is not available yet"
-                    class="mt-8 inline-flex items-center justify-center rounded-xl bg-orange-500 px-6 py-3 text-sm font-semibold text-white opacity-60">
-                    Add to cart
-                </button>
+                <livewire:storefront.add-to-cart :product="$product" :key="'add-to-cart-'.$product->public_id" />
             </div>
         </section>
 

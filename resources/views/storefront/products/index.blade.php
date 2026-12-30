@@ -10,9 +10,12 @@
             <a class="shop-nav__item" href="{{ route('home') }}"><span>Home</span></a>
             <a class="shop-nav__item is-active" href="{{ route('products.index') }}" aria-current="page"><span>Products</span></a>
             <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>Deals</span></a>
+            <a class="shop-nav__item" href="{{ route('cart.index') }}"><span>Cart ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span></a>
             @auth
                 @if (auth()->user()->isSeller())
                     <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>My stores</span></a>
+                @else
+                    <a class="shop-nav__item" href="{{ route('orders.index') }}"><span>My orders</span></a>
                 @endif
             @else
                 <a class="shop-nav__item" href="{{ route('login') }}"><span>Sign in</span></a>

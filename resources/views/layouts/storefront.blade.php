@@ -12,10 +12,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
     @stack('styles')
 </head>
 <body class="shop-body antialiased">
     <a class="shop-skip-link" href="#main-content">Skip to content</a>
+
+    @if (session()->has('status'))
+        <div class="shop-container" style="margin-top:1rem">
+            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+        </div>
+    @endif
 
     @yield('content')
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Application\Ordering\CartService;
 use App\Application\Sellers\Actions\CreateVendorAction;
 use App\Application\Sellers\DTOs\CreateVendorData;
 use App\Domain\Identity\Enums\AccountType;
@@ -128,6 +129,7 @@ final class Register extends Component
         event(new Registered($user));
 
         Auth::guard('web')->login($user);
+        app(CartService::class)->mergeGuestCartInto($user);
         session()->regenerate();
 
         if ($vendor !== null) {

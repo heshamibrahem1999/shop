@@ -9,9 +9,15 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Checkout\Checkout;
+use App\Livewire\Orders\Index as OrdersIndex;
+use App\Livewire\Orders\Show as OrderShow;
+use App\Livewire\Storefront\CartPage;
 use App\Livewire\Vendor\Create as CreateVendor;
 use App\Livewire\Vendor\Dashboard as VendorDashboard;
 use App\Livewire\Vendor\Index as VendorIndex;
+use App\Livewire\Vendor\Orders\Index as VendorOrders;
+use App\Livewire\Vendor\Orders\Show as VendorOrderShow;
 use App\Livewire\Vendor\Products\Index as VendorProducts;
 use App\Livewire\Vendor\Products\ProductForm;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +31,14 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/register', Register::class)->name('register');
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
+});
+
+Route::get('/cart', CartPage::class)->name('cart.index');
+
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('/checkout', Checkout::class)->name('checkout.index');
+    Route::get('/orders', OrdersIndex::class)->name('orders.index');
+    Route::get('/orders/{order}', OrderShow::class)->name('orders.show');
 });
 
 Route::post('/logout', LogoutController::class)
@@ -53,4 +67,6 @@ Route::middleware(['auth', 'verified', 'seller'])
         Route::get('/{vendor}/products', VendorProducts::class)->name('products.index');
         Route::get('/{vendor}/products/create', ProductForm::class)->name('products.create');
         Route::get('/{vendor}/products/{product}/edit', ProductForm::class)->name('products.edit');
+        Route::get('/{vendor}/orders', VendorOrders::class)->name('orders.index');
+        Route::get('/{vendor}/orders/{order}', VendorOrderShow::class)->name('orders.show');
     });

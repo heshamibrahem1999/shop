@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Application\Ordering\CartService;
 use App\Domain\Identity\Enums\AccountType;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -78,6 +79,13 @@ final class Login extends Component
         }
 
         RateLimiter::clear($throttleKey);
+
+        $signedInUser = Auth::user();
+
+        if ($signedInUser instanceof User) {
+            app(CartService::class)->mergeGuestCartInto($signedInUser);
+        }
+
         session()->regenerate();
 
         $user = Auth::user();

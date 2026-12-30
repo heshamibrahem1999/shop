@@ -121,9 +121,13 @@
                 <p class="mt-1 text-xs leading-5 text-slate-500">Add and manage the products in your catalog.</p>
                 <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->products_count }} {{ Str::plural('product', $vendor->products_count) }}</span>
             </a>
+            <a href="{{ route('vendor.orders.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+                <p class="font-semibold text-slate-800">Orders</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Confirm, ship and deliver buyer orders.</p>
+                <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->orders_count }} {{ Str::plural('order', $vendor->orders_count) }}</span>
+            </a>
             @foreach ([
                 ['Inventory', 'Stock quantities are set on each product.'],
-                ['Orders', 'Seller order processing will be introduced with checkout.'],
                 ['Team settings', 'Invitations and role management are a separate upcoming module.'],
             ] as $tool)
                 <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
