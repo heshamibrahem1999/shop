@@ -23,6 +23,10 @@
             >
         @endif
     </a>
+    <div class="shop-product-card__actions">
+        <livewire:storefront.wishlist-toggle :product="$product" :compact="true" :key="'wishlist-'.$product->public_id" />
+        <livewire:storefront.compare-toggle :product="$product" :compact="true" :key="'compare-'.$product->public_id" />
+    </div>
     <div class="shop-product-card__details">
         <h3><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
         <div class="shop-product-card__bottom">
@@ -34,7 +38,7 @@
                 @if ($product->reviewsCount() > 0)
                     <span class="shop-product-card__rating">★ {{ number_format($product->averageRating(), 1) }} ({{ $product->reviewsCount() }})</span>
                 @else
-                    <span class="shop-product-card__rating">{{ $product->vendor->name }}</span>
+                    <span class="shop-product-card__rating"><a href="{{ route('store.show', ['slug' => $product->vendor->slug]) }}">{{ $product->vendor->name }}</a></span>
                 @endif
             </div>
             <livewire:storefront.add-to-cart :product="$product" :compact="true" :key="'add-to-cart-'.$product->public_id" />

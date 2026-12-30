@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Application\Storefront\RecentlyViewedService;
+use App\Application\Storefront\RecommendationService;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
@@ -13,7 +15,7 @@ use Illuminate\Routing\Controller;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(RecentlyViewedService $recentlyViewed, RecommendationService $recommendations): View
     {
         $homepage = config('shop-homepage');
 
@@ -57,6 +59,8 @@ class HomeController extends Controller
                 ->latest()
                 ->limit(6)
                 ->get(),
+            'recentlyViewedProducts' => $recentlyViewed->products(),
+            'recommendedProducts' => $recommendations->forShopper(),
             'vendors' => Vendor::query()
                 ->where('status', VendorStatus::Active->value)
                 ->withCount(['products' => fn (Builder $query) => $query->where('status', ProductStatus::Active->value)])

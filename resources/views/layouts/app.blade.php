@@ -35,25 +35,75 @@
                 <span class="text-2xl font-extrabold tracking-tight text-slate-950">Shop<span class="text-brand-600">.</span></span>
             </a>
 
-            <form method="GET" action="{{ route('products.index') }}" role="search" class="order-3 flex w-full min-w-0 flex-1 items-center lg:order-none lg:w-auto">
+            <form method="GET" action="{{ route('products.index') }}" role="search" class="order-3 flex w-full min-w-0 flex-1 items-center lg:order-none lg:w-auto"
+                x-data="shopSearchSuggestions('{{ route('search.suggestions') }}')" x-on:click.outside="close()" x-on:keydown.escape="close()">
                 <label for="site-search" class="sr-only">Search products</label>
                 <div class="relative w-full max-w-xl">
                     <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                     <input id="site-search" type="search" name="q" value="{{ request('q') }}"
+                        x-model="query" x-on:input="onInput()" x-on:focus="if (hasResults) open = true"
+                        autocomplete="off" aria-autocomplete="list" :aria-expanded="open"
                         placeholder="Search products, categories and stores…"
                         class="w-full rounded-full border border-slate-300 bg-slate-50 py-2.5 pr-24 pl-11 text-sm outline-none transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-100">
                     <button type="submit" class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full bg-brand-700 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-800">
                         Search
                     </button>
+                    <div x-show="open && hasResults" x-cloak role="listbox" aria-label="Search suggestions"
+                        class="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,45,30,0.16)]">
+                        <template x-for="product in products" :key="product.url">
+                            <a :href="product.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
+                                <img x-show="product.image" :src="product.image" alt="" class="h-10 w-10 rounded-xl bg-slate-50 object-contain p-1">
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate font-semibold text-slate-900" x-text="product.name"></span>
+                                    <span class="block truncate text-xs text-slate-500" x-text="product.vendor"></span>
+                                </span>
+                                <span class="font-bold text-brand-800" x-text="product.price"></span>
+                            </a>
+                        </template>
+                        <template x-for="category in categories" :key="category.url">
+                            <a :href="category.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
+                                <span class="badge badge-brand">Category</span>
+                                <span class="font-semibold text-slate-900" x-text="category.name"></span>
+                            </a>
+                        </template>
+                        <template x-for="vendor in vendors" :key="vendor.url">
+                            <a :href="vendor.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
+                                <span class="badge badge-brand">Store</span>
+                                <span class="font-semibold text-slate-900" x-text="vendor.name"></span>
+                            </a>
+                        </template>
+                    </div>
                 </div>
             </form>
 
             <nav aria-label="Main navigation" class="ml-auto flex items-center gap-1 sm:gap-2">
-                {{-- Wishlist slot: saved-items UI lands with buyer extras. --}}
-                <span class="nav-link cursor-default text-slate-400 hover:bg-transparent hover:text-slate-400" title="Saved items are coming soon" aria-label="Saved items, coming soon">
+                <a href="{{ route('wishlist.index') }}" class="nav-link relative" aria-label="Saved items{{ auth()->check() ? ', '.auth()->user()->wishlistItems()->count().' saved' : '' }}">
                     <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.6 4.6 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                     <span class="hidden xl:inline">Saved</span>
-                </span>
+                    @auth
+                        @if (auth()->user()->wishlistItems()->count() > 0)
+                            <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-700 px-1.5 py-0.5 text-xs font-extrabold text-white">{{ auth()->user()->wishlistItems()->count() }}</span>
+                        @endif
+                    @endauth
+                </a>
+
+                <a href="{{ route('compare.index') }}" class="nav-link relative hidden md:inline-flex" aria-label="Compare products, {{ app(\App\Application\Storefront\CompareService::class)->count() }} in tray">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M8 3v18M8 7 4.5 10.5M8 7l3.5 3.5M16 21V3M16 17l3.5-3.5M16 17l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="hidden xl:inline">Compare</span>
+                    @if (app(\App\Application\Storefront\CompareService::class)->count() > 0)
+                        <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-700 px-1.5 py-0.5 text-xs font-extrabold text-white">{{ app(\App\Application\Storefront\CompareService::class)->count() }}</span>
+                    @endif
+                </a>
+
+                @auth
+                    <a href="{{ route('notifications.index') }}" class="nav-link relative" aria-label="Notifications, {{ auth()->user()->unreadNotifications()->count() }} unread">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 5-1.5 6.5-1.5 6.5h15S18 14 18 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span class="hidden xl:inline">Alerts</span>
+                        @if (auth()->user()->unreadNotifications()->count() > 0)
+                            <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-accent-400 px-1.5 py-0.5 text-xs font-extrabold text-slate-950">{{ auth()->user()->unreadNotifications()->count() }}</span>
+                        @endif
+                    </a>
+                @endauth
 
                 <a href="{{ route('cart.index') }}" class="nav-link relative" aria-label="Cart, {{ app(\App\Application\Ordering\CartService::class)->count() }} items">
                     <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/></svg>
@@ -137,6 +187,9 @@
                 <h2 class="text-sm font-extrabold tracking-wide text-white uppercase">Account</h2>
                 <ul class="mt-4 space-y-2.5 text-sm">
                     <li><a href="{{ route('orders.index') }}" class="transition hover:text-white">My orders</a></li>
+                    <li><a href="{{ route('wishlist.index') }}" class="transition hover:text-white">Saved items</a></li>
+                    <li><a href="{{ route('notifications.index') }}" class="transition hover:text-white">Notifications</a></li>
+                    <li><a href="{{ route('compare.index') }}" class="transition hover:text-white">Compare products</a></li>
                     <li><a href="{{ route('login') }}" class="transition hover:text-white">Sign in</a></li>
                     <li><a href="{{ route('register') }}" class="transition hover:text-white">Create account</a></li>
                 </ul>

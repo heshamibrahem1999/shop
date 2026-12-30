@@ -5,6 +5,7 @@ namespace App\Domain\Ordering\Models;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Enums\PaymentMethod;
+use App\Domain\Returns\Models\OrderReturn;
 use App\Domain\Sellers\Models\Vendor;
 use App\Models\User;
 use App\Support\Models\HasPublicId;
@@ -92,6 +93,11 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function returns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class);
     }
 
     public function reference(): string

@@ -6,7 +6,10 @@
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-950">Order {{ $order->reference() }}</h1>
             <p class="mt-2 text-sm text-slate-500">Placed {{ $order->created_at->format('M j, Y, g:i a') }} by {{ $order->user->name }} ({{ $order->user->email }})</p>
         </div>
-        <x-order-status-badge :status="$order->status" />
+        <div class="flex flex-wrap items-center gap-3">
+            <x-order-status-badge :status="$order->status" />
+            <a href="{{ route('orders.invoice', ['order' => $order->public_id]) }}" class="btn btn-secondary min-h-10 px-4 py-2">Print invoice</a>
+        </div>
     </div>
 
     @error('status')
@@ -82,4 +85,56 @@
             </section>
         </div>
     </div>
+
+    @if ($order->returns->isNotEmpty())
+        <section class="card mt-6 p-6" aria-labelledby="vendor-returns-title">
+            <h2 id="vendor-returns-title" class="text-lg font-semibold text-slate-950">Returns</h2>
+
+            @error('return')
+                <div role="alert" class="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+            @enderror
+            @error('refund_note')
+                <div role="alert" class="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+            @enderror
+
+            @foreach ($order->returns as $return)
+                <article wire:key="vendor-return-{{ $return->public_id }}" class="mt-4 rounded-2xl border border-slate-200 p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <p class="font-semibold text-slate-950">Return {{ $return->reference() }}</p>
+                        <span class="badge badge-brand">{{ $return->status->label() }}</span>
+                    </div>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">
+                        {{ $return->items->map(fn ($item) => $item->product_name.' × '.$item->quantity)->join(', ') }}
+                    </p>
+                    <p class="mt-1 text-sm leading-6 text-slate-500">Reason: {{ $return->reason }}</p>
+                    <p class="mt-1 text-sm text-slate-500">Refund {{ $return->formattedRefundAmount() }} · {{ $return->refundStatusLabel() }}</p>
+                    @if ($return->vendor_note)
+                        <p class="mt-1 text-sm text-slate-500">Your note: {{ $return->vendor_note }}</p>
+                    @endif
+                    @if ($return->refund_note)
+                        <p class="mt-1 text-sm text-slate-500">Refund note: {{ $return->refund_note }}</p>
+                    @endif
+
+                    @if ($return->status->value === 'requested')
+                        <div class="mt-4">
+                            <label for="return-note-{{ $return->public_id }}" class="label">Note to the buyer <span class="font-normal text-slate-400">(optional)</span></label>
+                            <input id="return-note-{{ $return->public_id }}" type="text" wire:model="return_note" class="input" placeholder="Send it back with the courier, keep the box…">
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <button type="button" wire:click="approveReturn('{{ $return->public_id }}')" class="btn btn-primary min-h-10 px-4 py-2">Approve return</button>
+                            <button type="button" wire:click="rejectReturn('{{ $return->public_id }}')" wire:confirm="Reject this return request?" class="btn btn-secondary min-h-10 px-4 py-2">Reject</button>
+                        </div>
+                    @elseif ($return->status->value === 'approved')
+                        <button type="button" wire:click="markReturnReceived('{{ $return->public_id }}')" wire:confirm="Mark the parcel received? Its items go back into stock." class="btn btn-primary mt-4 min-h-10 px-4 py-2">Mark received &amp; restock</button>
+                    @elseif ($return->status->value === 'received')
+                        <div class="mt-4">
+                            <label for="refund-note-{{ $return->public_id }}" class="label">How was the cash refund paid?</label>
+                            <input id="refund-note-{{ $return->public_id }}" type="text" wire:model="refund_note" class="input" placeholder="Cash handed back, transfer reference…">
+                        </div>
+                        <button type="button" wire:click="markReturnRefunded('{{ $return->public_id }}')" class="btn btn-primary mt-4 min-h-10 px-4 py-2">Mark refund paid</button>
+                    @endif
+                </article>
+            @endforeach
+        </section>
+    @endif
 </div>

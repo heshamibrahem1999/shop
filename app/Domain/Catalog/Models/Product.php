@@ -6,6 +6,7 @@ use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
+use App\Domain\Storefront\Models\WishlistItem;
 use App\Support\Models\HasPublicId;
 use Brick\Money\Money;
 use Database\Factories\ProductFactory;
@@ -99,6 +100,11 @@ class Product extends Model implements HasMedia
     public function visibleReviews(): HasMany
     {
         return $this->reviews()->visible();
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class);
     }
 
     /**

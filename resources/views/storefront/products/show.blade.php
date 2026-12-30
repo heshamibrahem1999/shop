@@ -10,6 +10,8 @@
             <a class="shop-nav__item" href="{{ route('home') }}"><span>Home</span></a>
             <a class="shop-nav__item is-active" href="{{ route('products.index') }}" aria-current="page"><span>Products</span></a>
             <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>Deals</span></a>
+            <a class="shop-nav__item" href="{{ route('wishlist.index') }}"><span>Saved</span></a>
+            <a class="shop-nav__item" href="{{ route('compare.index') }}"><span>Compare</span></a>
             <a class="shop-nav__item" href="{{ route('cart.index') }}"><span>Cart ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span></a>
             @auth
                 @if (auth()->user()->isSeller())
@@ -46,7 +48,7 @@
                 <h1 id="product-title" class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ $product->name }}</h1>
                 <p class="mt-2 text-sm text-slate-500">
                     Sold by
-                    <a href="{{ route('products.index', ['vendor' => $product->vendor->slug]) }}" class="font-semibold text-slate-800 transition hover:text-brand-700">{{ $product->vendor->name }}</a>
+                    <a href="{{ route('store.show', ['slug' => $product->vendor->slug]) }}" class="font-semibold text-slate-800 transition hover:text-brand-700">{{ $product->vendor->name }}</a>
                     @if ($product->sku)
                         · SKU {{ $product->sku }}
                     @endif
@@ -83,6 +85,11 @@
 
                 <livewire:storefront.add-to-cart :product="$product" :key="'add-to-cart-'.$product->public_id" />
 
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <livewire:storefront.wishlist-toggle :product="$product" :key="'wishlist-'.$product->public_id" />
+                    <livewire:storefront.compare-toggle :product="$product" :key="'compare-'.$product->public_id" />
+                </div>
+
                 <ul class="mt-8 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
                     <li class="rounded-2xl bg-brand-50 px-4 py-3"><strong class="block text-brand-900">Cash on delivery</strong>Pay when it arrives.</li>
                     <li class="rounded-2xl bg-brand-50 px-4 py-3"><strong class="block text-brand-900">Verified store</strong>Sold by {{ $product->vendor->name }}.</li>
@@ -99,6 +106,17 @@
                 <div class="shop-product-grid shop-product-grid--four">
                     @foreach ($relatedProducts as $relatedProduct)
                         <x-storefront.product-card :product="$relatedProduct" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        @if ($recentlyViewedProducts->isNotEmpty())
+            <section class="shop-section" aria-labelledby="recently-viewed-title">
+                <x-storefront.section-heading title="Recently viewed" id="recently-viewed-title" />
+                <div class="shop-product-grid shop-product-grid--four">
+                    @foreach ($recentlyViewedProducts as $recentProduct)
+                        <x-storefront.product-card :product="$recentProduct" />
                     @endforeach
                 </div>
             </section>

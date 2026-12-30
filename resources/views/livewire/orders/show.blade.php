@@ -6,7 +6,10 @@
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-950">Order {{ $order->reference() }}</h1>
             <p class="mt-2 text-sm text-slate-500">From {{ $order->vendor->name }} · placed {{ $order->created_at->format('M j, Y, g:i a') }}</p>
         </div>
-        <x-order-status-badge :status="$order->status" />
+        <div class="flex flex-wrap items-center gap-3">
+            <x-order-status-badge :status="$order->status" />
+            <a href="{{ route('orders.invoice', ['order' => $order->public_id]) }}" class="btn btn-secondary min-h-10 px-4 py-2">Print invoice</a>
+        </div>
     </div>
 
     @error('status')
@@ -65,4 +68,87 @@
             </section>
         </div>
     </div>
+
+    @if ($order->returns->isNotEmpty() || $order->status->value === 'delivered')
+        <section class="card mt-6 p-6" aria-labelledby="returns-title">
+            <h2 id="returns-title" class="text-lg font-semibold text-slate-950">Returns</h2>
+
+            @error('return')
+                <div role="alert" class="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+            @enderror
+
+            @foreach ($order->returns as $return)
+                <article wire:key="return-{{ $return->public_id }}" class="mt-4 rounded-2xl border border-slate-200 p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <p class="font-semibold text-slate-950">Return {{ $return->reference() }}</p>
+                        <span class="badge badge-brand">{{ $return->status->label() }}</span>
+                    </div>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">
+                        {{ $return->items->map(fn ($item) => $item->product_name.' × '.$item->quantity)->join(', ') }}
+                    </p>
+                    <p class="mt-1 text-sm text-slate-500">Refund {{ $return->formattedRefundAmount() }} · {{ $return->refundStatusLabel() }}</p>
+                    @if ($return->vendor_note)
+                        <p class="mt-1 text-sm text-slate-500">Store note: {{ $return->vendor_note }}</p>
+                    @endif
+                    @if ($return->refund_note)
+                        <p class="mt-1 text-sm text-slate-500">Refund note: {{ $return->refund_note }}</p>
+                    @endif
+                </article>
+            @endforeach
+
+            @if ($order->status->value === 'delivered' && collect($returnableQuantities)->sum() > 0)
+                <form wire:submit="requestReturn" class="mt-6 border-t border-slate-100 pt-6">
+                    <h3 class="font-semibold text-slate-950">Request a return</h3>
+                    <p class="mt-1 text-sm leading-6 text-slate-500">Choose how many of each item you are sending back. The store reviews the request before you return anything.</p>
+                    <ul class="mt-4 space-y-3">
+                        @foreach ($order->items as $item)
+                            @if (($returnableQuantities[$item->getKey()] ?? 0) > 0)
+                                <li wire:key="returnable-{{ $item->getKey() }}" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
+                                    <span class="text-sm">
+                                        <span class="font-semibold text-slate-950">{{ $item->product_name }}</span>
+                                        <span class="block text-slate-500">{{ $item->formattedUnitPrice() }} each · up to {{ $returnableQuantities[$item->getKey()] }} returnable</span>
+                                    </span>
+                                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                        Qty
+                                        <input type="number" wire:model="return_quantities.{{ $item->getKey() }}" min="0" max="{{ $returnableQuantities[$item->getKey()] }}"
+                                            class="w-20 rounded-2xl border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
+                                    </label>
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+                    <div class="mt-4">
+                        <label for="return_reason" class="label">Why are you returning these items?</label>
+                        <textarea id="return_reason" wire:model="return_reason" rows="3" required
+                            placeholder="Wrong size, arrived damaged, changed my mind…"
+                            class="input"></textarea>
+                        @error('return_reason') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" wire:loading.attr="disabled" class="btn btn-primary mt-4">Request return</button>
+                </form>
+            @endif
+        </section>
+    @endif
+
+    @if ($recentlyViewedProducts->isNotEmpty())
+        <section class="mt-10" aria-labelledby="recently-viewed-title">
+            <h2 id="recently-viewed-title" class="text-xl font-extrabold tracking-tight text-slate-950">Recently viewed</h2>
+            <div class="shop-product-grid shop-product-grid--four mt-4">
+                @foreach ($recentlyViewedProducts as $recentProduct)
+                    <x-storefront.product-card :product="$recentProduct" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($recommendedProducts->isNotEmpty())
+        <section class="mt-10" aria-labelledby="recommended-title">
+            <h2 id="recommended-title" class="text-xl font-extrabold tracking-tight text-slate-950">Recommended for you</h2>
+            <div class="shop-product-grid shop-product-grid--four mt-4">
+                @foreach ($recommendedProducts as $recommendedProduct)
+                    <x-storefront.product-card :product="$recommendedProduct" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 </div>

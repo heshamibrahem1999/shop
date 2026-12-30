@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Orders\InvoiceController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductController;
+use App\Http\Controllers\Storefront\StoreController;
 use App\Livewire\Admin\Categories\CategoryForm;
 use App\Livewire\Admin\Categories\Index as AdminCategories;
 use App\Livewire\Admin\Coupons\CouponForm;
@@ -12,6 +14,7 @@ use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Admin\Orders\Index as AdminOrders;
 use App\Livewire\Admin\Orders\Show as AdminOrderShow;
 use App\Livewire\Admin\Products\Index as AdminProducts;
+use App\Livewire\Admin\Returns\Index as AdminReturns;
 use App\Livewire\Admin\Reviews\Index as AdminReviews;
 use App\Livewire\Admin\Vendors\Index as AdminVendors;
 use App\Livewire\Auth\ForgotPassword;
@@ -20,9 +23,12 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Checkout\Checkout;
+use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\Orders\Index as OrdersIndex;
 use App\Livewire\Orders\Show as OrderShow;
 use App\Livewire\Storefront\CartPage;
+use App\Livewire\Storefront\ComparePage;
+use App\Livewire\Storefront\WishlistPage;
 use App\Livewire\Vendor\Create as CreateVendor;
 use App\Livewire\Vendor\Dashboard as VendorDashboard;
 use App\Livewire\Vendor\Index as VendorIndex;
@@ -36,6 +42,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/search/suggestions', [ProductController::class, 'suggestions'])
+    ->middleware('throttle:60,1')
+    ->name('search.suggestions');
+Route::get('/store/{slug}', [StoreController::class, 'show'])->name('store.show');
+Route::get('/compare', ComparePage::class)->name('compare.index');
 Route::get('/products/{vendorSlug}/{productSlug}', [ProductController::class, 'show'])->name('products.show');
 
 Route::middleware('guest')->group(function (): void {
@@ -51,6 +62,12 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/checkout', Checkout::class)->name('checkout.index');
     Route::get('/orders', OrdersIndex::class)->name('orders.index');
     Route::get('/orders/{order}', OrderShow::class)->name('orders.show');
+    Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('orders.invoice');
+});
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/wishlist', WishlistPage::class)->name('wishlist.index');
+    Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
 });
 
 Route::post('/logout', LogoutController::class)
@@ -98,6 +115,7 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/orders', AdminOrders::class)->name('orders.index');
         Route::get('/orders/{order}', AdminOrderShow::class)->name('orders.show');
         Route::get('/reviews', AdminReviews::class)->name('reviews.index');
+        Route::get('/returns', AdminReturns::class)->name('returns.index');
         Route::get('/coupons', AdminCoupons::class)->name('coupons.index');
         Route::get('/coupons/create', CouponForm::class)->name('coupons.create');
         Route::get('/coupons/{coupon}/edit', CouponForm::class)->name('coupons.edit');

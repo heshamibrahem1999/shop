@@ -9,7 +9,10 @@
                 by {{ $order->user->name }} ({{ $order->user->email }})
             </p>
         </div>
-        <x-order-status-badge :status="$order->status" />
+        <div class="flex flex-wrap items-center gap-3">
+            <x-order-status-badge :status="$order->status" />
+            <a href="{{ route('orders.invoice', ['order' => $order->public_id]) }}" class="btn btn-secondary min-h-10 px-4 py-2">Print invoice</a>
+        </div>
     </div>
 
     @error('status')

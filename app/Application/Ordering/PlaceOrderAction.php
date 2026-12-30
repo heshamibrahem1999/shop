@@ -3,6 +3,7 @@
 namespace App\Application\Ordering;
 
 use App\Application\Promotions\CouponService;
+use App\Application\Sellers\VendorMemberNotifier;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\OrderStatus;
@@ -12,6 +13,7 @@ use App\Domain\Ordering\Exceptions\InsufficientStockException;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Promotions\Models\CouponUsage;
 use App\Models\User;
+use App\Notifications\NewOrderNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +31,7 @@ final class PlaceOrderAction
     public function __construct(
         private readonly CartService $cart,
         private readonly CouponService $coupons,
+        private readonly VendorMemberNotifier $memberNotifier,
     ) {}
 
     /**
@@ -187,6 +190,18 @@ final class PlaceOrderAction
 
             return $orders;
         });
+
+        // Tell the store team members who handle orders. Sent after the
+        // transaction commits so a notification failure can never roll
+        // back a placed order.
+        foreach ($orders as $order) {
+            $order->load(['vendor', 'user']);
+            $this->memberNotifier->notify(
+                $order->vendor,
+                ['vendor_owner', 'vendor_admin', 'fulfillment_staff'],
+                NewOrderNotification::forOrder($order),
+            );
+        }
 
         return $orders;
     }

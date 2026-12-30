@@ -5,6 +5,7 @@ namespace App\Application\Ordering;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\Order;
+use App\Notifications\OrderStatusChangedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -12,7 +13,7 @@ final class UpdateOrderStatusAction
 {
     public function execute(Order $order, OrderStatus $next): Order
     {
-        return DB::transaction(function () use ($order, $next): Order {
+        $updated = DB::transaction(function () use ($order, $next): Order {
             $order = Order::query()->lockForUpdate()->findOrFail($order->getKey());
 
             if (! $order->status->canTransitionTo($next)) {
@@ -38,6 +39,13 @@ final class UpdateOrderStatusAction
 
             return $order->fresh(['items', 'vendor', 'user']);
         });
+
+        // The buyer hears about every status change, by mail and in
+        // their notification list. Sent after commit so it can never
+        // roll back the transition itself.
+        $updated->user?->notify(OrderStatusChangedNotification::forOrder($updated));
+
+        return $updated;
     }
 
     private function restock(Order $order): void

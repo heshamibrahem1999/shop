@@ -1,6 +1,6 @@
 @props(['vendor'])
 
-<a class="shop-vendor-card" href="{{ route('products.index', ['vendor' => $vendor->slug]) }}" aria-label="Browse products from {{ $vendor->name }}">
+<a class="shop-vendor-card" href="{{ route('store.show', ['slug' => $vendor->slug]) }}" aria-label="Visit the store of {{ $vendor->name }}">
     <span class="shop-vendor-card__details">
         <strong>{{ $vendor->name }}</strong>
         <span>{{ $vendor->products_count ?? 0 }} {{ Str::plural('product', $vendor->products_count ?? 0) }}</span>

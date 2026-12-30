@@ -7,10 +7,12 @@ use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Models\Cart;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Promotions\Models\CouponUsage;
+use App\Domain\Returns\Models\OrderReturn;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Models\VendorMembership;
+use App\Domain\Storefront\Models\WishlistItem;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -110,6 +112,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class);
+    }
+
+    public function orderReturns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class);
     }
 
     /**

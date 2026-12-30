@@ -20,10 +20,20 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z" fill="currentColor"/></svg>
                 <span>Deals</span>
             </a>
-            <span class="shop-nav__item shop-nav__item--disabled" title="Saved items are coming soon" aria-label="Saved items, coming soon">
+            <a class="shop-nav__item" href="{{ route('wishlist.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.6 4.6 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                 <span>Saved</span>
-            </span>
+            </a>
+            <a class="shop-nav__item" href="{{ route('compare.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3v18M8 7 4.5 10.5M8 7l3.5 3.5M16 21V3M16 17l3.5-3.5M16 17l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Compare</span>
+            </a>
+            @auth
+                <a class="shop-nav__item" href="{{ route('notifications.index') }}" aria-label="Notifications, {{ auth()->user()->unreadNotifications()->count() }} unread">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 5-1.5 6.5-1.5 6.5h15S18 14 18 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Alerts{{ auth()->user()->unreadNotifications()->count() > 0 ? ' ('.auth()->user()->unreadNotifications()->count().')' : '' }}</span>
+                </a>
+            @endauth
             <a class="shop-nav__item" href="{{ route('cart.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg>
                 <span>Cart ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span>
@@ -46,10 +56,37 @@
 <main id="main-content" class="shop-main">
     <div class="shop-container">
         <div class="shop-search-strip">
-            <form method="GET" action="{{ route('products.index') }}" role="search">
+            <form method="GET" action="{{ route('products.index') }}" role="search" style="position:relative"
+                x-data="shopSearchSuggestions('{{ route('search.suggestions') }}')" x-on:click.outside="close()" x-on:keydown.escape="close()">
                 <label class="sr-only" for="home-search">Search products</label>
-                <input id="home-search" type="search" name="q" placeholder="Search products, categories and stores…">
+                <input id="home-search" type="search" name="q" placeholder="Search products, categories and stores…"
+                    x-model="query" x-on:input="onInput()" x-on:focus="if (hasResults) open = true" autocomplete="off" aria-autocomplete="list" :aria-expanded="open">
                 <button type="submit">Search</button>
+                <div x-show="open && hasResults" x-cloak role="listbox" aria-label="Search suggestions"
+                    class="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-[0_18px_50px_rgba(15,45,30,0.16)]">
+                    <template x-for="product in products" :key="product.url">
+                        <a :href="product.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
+                            <img x-show="product.image" :src="product.image" alt="" class="h-10 w-10 rounded-xl bg-slate-50 object-contain p-1">
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate font-semibold text-slate-900" x-text="product.name"></span>
+                                <span class="block truncate text-xs text-slate-500" x-text="product.vendor"></span>
+                            </span>
+                            <span class="font-bold text-brand-800" x-text="product.price"></span>
+                        </a>
+                    </template>
+                    <template x-for="category in categories" :key="category.url">
+                        <a :href="category.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
+                            <span class="badge badge-brand">Category</span>
+                            <span class="font-semibold text-slate-900" x-text="category.name"></span>
+                        </a>
+                    </template>
+                    <template x-for="vendor in vendors" :key="vendor.url">
+                        <a :href="vendor.url" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-brand-50">
+                            <span class="badge badge-brand">Store</span>
+                            <span class="font-semibold text-slate-900" x-text="vendor.name"></span>
+                        </a>
+                    </template>
+                </div>
             </form>
             <nav class="shop-category-chips" aria-label="Popular categories">
                 <a class="is-deals" href="{{ route('products.index', ['deals' => 1]) }}">⚡ Flash deals</a>
@@ -133,6 +170,28 @@
                 @endforeach
             </div>
         </section>
+
+        @if ($recentlyViewedProducts->isNotEmpty())
+            <section id="recently-viewed" class="shop-section" aria-labelledby="recently-viewed-title">
+                <x-storefront.section-heading title="Recently viewed" id="recently-viewed-title" />
+                <div class="shop-product-grid shop-product-grid--four">
+                    @foreach ($recentlyViewedProducts as $product)
+                        <x-storefront.product-card :product="$product" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        @if ($recommendedProducts->isNotEmpty())
+            <section id="recommended" class="shop-section" aria-labelledby="recommended-title">
+                <x-storefront.section-heading title="Recommended for you" id="recommended-title" :href="route('products.index')" />
+                <div class="shop-product-grid shop-product-grid--four">
+                    @foreach ($recommendedProducts as $product)
+                        <x-storefront.product-card :product="$product" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <section id="vendors" class="shop-section" aria-labelledby="vendors-title">
             <x-storefront.section-heading title="Top Vendors" id="vendors-title" :href="route('products.index')" />

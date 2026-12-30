@@ -4,6 +4,7 @@ namespace App\Domain\Sellers\Models;
 
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Ordering\Models\Order;
+use App\Domain\Returns\Models\OrderReturn;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Enums\VendorStatus;
@@ -59,6 +60,11 @@ class Vendor extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function orderReturns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class);
     }
 
     public function reviews(): HasManyThrough

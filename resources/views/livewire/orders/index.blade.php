@@ -33,4 +33,26 @@
         </div>
         <div class="mt-8">{{ $orders->links() }}</div>
     @endif
+
+    @if ($recentlyViewedProducts->isNotEmpty())
+        <section class="mt-12" aria-labelledby="recently-viewed-title">
+            <h2 id="recently-viewed-title" class="text-xl font-extrabold tracking-tight text-slate-950">Recently viewed</h2>
+            <div class="shop-product-grid shop-product-grid--four mt-4">
+                @foreach ($recentlyViewedProducts as $recentProduct)
+                    <x-storefront.product-card :product="$recentProduct" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($recommendedProducts->isNotEmpty())
+        <section class="mt-12" aria-labelledby="recommended-title">
+            <h2 id="recommended-title" class="text-xl font-extrabold tracking-tight text-slate-950">Recommended for you</h2>
+            <div class="shop-product-grid shop-product-grid--four mt-4">
+                @foreach ($recommendedProducts as $recommendedProduct)
+                    <x-storefront.product-card :product="$recommendedProduct" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 </div>

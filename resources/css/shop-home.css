@@ -297,3 +297,9 @@ html[data-theme='dark'] .shop-product-card__media img { mix-blend-mode: normal; 
     .shop-search-strip form { flex-basis: 100%; }
 }
 .shop-flash-deals .shop-section-heading__link { color: #fbbf24 !important; }
+
+/* Saved / compare actions floating over the product card image. */
+.shop-product-card__actions { position: absolute; z-index: 4; top: 18px; right: 18px; display: flex; flex-direction: column; gap: 6px; }
+.shop-product-card__actions .shop-icon-button { width: 32px; height: 32px; flex-basis: 32px; border-radius: 99px; background: rgba(255,255,255,.94); color: #065f46; box-shadow: 0 4px 14px rgba(15,45,25,.16); }
+.shop-product-card__actions .shop-icon-button:hover { background: #fff; color: #047857; }
+.shop-product-card__actions .shop-icon-button svg { width: 17px; height: 17px; }
