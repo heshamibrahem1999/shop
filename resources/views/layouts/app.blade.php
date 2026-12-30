@@ -20,12 +20,18 @@
 
             <nav aria-label="Main navigation" class="flex items-center gap-3 text-sm font-medium sm:gap-5">
                 @auth
-                    <a href="{{ route('vendor.index') }}" class="text-slate-600 transition hover:text-slate-950">
-                        My stores
-                    </a>
-                    <a href="{{ route('vendor.create') }}" class="hidden text-slate-600 transition hover:text-slate-950 sm:inline">
-                        Create a store
-                    </a>
+                    @if (auth()->user()->isSeller())
+                        <a href="{{ route('vendor.index') }}" class="text-slate-600 transition hover:text-slate-950">
+                            My stores
+                        </a>
+                        <a href="{{ route('vendor.create') }}" class="hidden text-slate-600 transition hover:text-slate-950 sm:inline">
+                            Create a store
+                        </a>
+                    @else
+                        <a href="{{ route('products.index') }}" class="text-slate-600 transition hover:text-slate-950">
+                            Products
+                        </a>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
@@ -33,6 +39,9 @@
                         </button>
                     </form>
                 @else
+                    <a href="{{ route('register', ['type' => 'seller']) }}" class="hidden text-slate-600 transition hover:text-slate-950 sm:inline">
+                        Sell on Shop
+                    </a>
                     <a href="{{ route('login') }}" class="text-slate-600 transition hover:text-slate-950">
                         Sign in
                     </a>
@@ -58,7 +67,7 @@
 
     <footer class="border-t border-slate-200 bg-white">
         <div class="mx-auto max-w-7xl px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
-            Shop Marketplace · Seller workspace
+            Shop Marketplace
         </div>
     </footer>
 

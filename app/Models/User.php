@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Domain\Identity\Enums\AccountType;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Models\VendorMembership;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,12 +18,34 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+/**
+ * @property AccountType $account_type
+ */
+#[Fillable(['name', 'email', 'password', 'account_type'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
+
+    public function isBuyer(): bool
+    {
+        return $this->account_type === AccountType::Buyer;
+    }
+
+    public function isSeller(): bool
+    {
+        return $this->account_type === AccountType::Seller;
+    }
+
+    /**
+     * Where this account lands after signing in when no intended
+     * destination was stored.
+     */
+    public function homeRoute(): string
+    {
+        return $this->isSeller() ? route('vendor.index') : route('home');
+    }
 
     public function vendorMemberships(): HasMany
     {
@@ -50,6 +73,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'account_type' => AccountType::class,
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];

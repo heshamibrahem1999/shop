@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Auth;
 
+use App\Domain\Identity\Enums\AccountType;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -21,6 +24,27 @@ final class Login extends Component
     public string $password = '';
 
     public bool $remember = false;
+
+    public string $account_type = 'buyer';
+
+    public function mount(Request $request): void
+    {
+        if ($request->query('type') === AccountType::Seller->value) {
+            $this->account_type = AccountType::Seller->value;
+        }
+    }
+
+    public function chooseAccountType(string $type): void
+    {
+        if (AccountType::tryFrom($type) !== null) {
+            $this->account_type = $type;
+        }
+    }
+
+    public function isSeller(): bool
+    {
+        return $this->account_type === AccountType::Seller->value;
+    }
 
     public function authenticate(): RedirectResponse
     {
@@ -56,7 +80,9 @@ final class Login extends Component
         RateLimiter::clear($throttleKey);
         session()->regenerate();
 
-        return redirect()->intended(route('vendor.index'));
+        $user = Auth::user();
+
+        return redirect()->intended($user instanceof User ? $user->homeRoute() : route('home'));
     }
 
     public function render(): View

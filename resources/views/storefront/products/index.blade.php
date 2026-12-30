@@ -11,7 +11,9 @@
             <a class="shop-nav__item is-active" href="{{ route('products.index') }}" aria-current="page"><span>Products</span></a>
             <a class="shop-nav__item" href="{{ route('products.index', ['deals' => 1]) }}"><span>Deals</span></a>
             @auth
-                <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>My stores</span></a>
+                @if (auth()->user()->isSeller())
+                    <a class="shop-nav__item" href="{{ route('vendor.index') }}"><span>My stores</span></a>
+                @endif
             @else
                 <a class="shop-nav__item" href="{{ route('login') }}"><span>Sign in</span></a>
             @endauth

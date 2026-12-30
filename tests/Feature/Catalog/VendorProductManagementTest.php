@@ -184,7 +184,7 @@ class VendorProductManagementTest extends TestCase
     public function test_member_without_catalog_role_cannot_manage_products(): void
     {
         [, $vendor] = $this->createVendor(active: true);
-        $member = User::factory()->create();
+        $member = User::factory()->seller()->create();
 
         $vendor->memberships()->create([
             'user_id' => $member->getKey(),
@@ -229,7 +229,7 @@ class VendorProductManagementTest extends TestCase
      */
     private function createVendor(bool $active): array
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->seller()->create();
 
         $vendor = app(CreateVendorAction::class)->execute(
             $owner,

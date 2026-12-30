@@ -32,24 +32,25 @@ class VendorManagementUiTest extends TestCase
     public function test_user_can_register_and_is_signed_in(): void
     {
         Livewire::test(Register::class)
-            ->set('name', 'New Shop Owner')
-            ->set('email', 'owner@example.test')
+            ->set('name', 'New Shopper')
+            ->set('email', 'shopper@example.test')
             ->set('password', 'correct-horse-battery')
             ->set('password_confirmation', 'correct-horse-battery')
             ->call('register')
-            ->assertRedirect(route('vendor.index'));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticated();
 
         $this->assertDatabaseHas('users', [
-            'name' => 'New Shop Owner',
-            'email' => 'owner@example.test',
+            'name' => 'New Shopper',
+            'email' => 'shopper@example.test',
+            'account_type' => 'buyer',
         ]);
     }
 
     public function test_user_can_sign_in_with_valid_credentials(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->seller()->create([
             'email' => 'seller@example.test',
             'password' => Hash::make('correct-horse-battery'),
         ]);
@@ -81,7 +82,7 @@ class VendorManagementUiTest extends TestCase
 
     public function test_authenticated_user_can_create_a_store_from_livewire_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->seller()->create();
 
         $this->actingAs($user);
 
@@ -110,10 +111,10 @@ class VendorManagementUiTest extends TestCase
 
     public function test_store_slug_must_be_unique(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->seller()->create();
         $this->createVendor($owner, 'Existing Store', 'existing-store');
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->seller()->create());
 
         Livewire::test(CreateVendor::class)
             ->set('name', 'Another Store')
@@ -126,8 +127,8 @@ class VendorManagementUiTest extends TestCase
 
     public function test_vendor_index_only_lists_stores_where_user_has_active_membership(): void
     {
-        $owner = User::factory()->create();
-        $otherOwner = User::factory()->create();
+        $owner = User::factory()->seller()->create();
+        $otherOwner = User::factory()->seller()->create();
 
         $this->createVendor($owner, 'My Store', 'my-store');
         $this->createVendor($otherOwner, 'Private Store', 'private-store');
@@ -141,8 +142,8 @@ class VendorManagementUiTest extends TestCase
 
     public function test_vendor_owner_can_open_own_dashboard_but_not_another_vendors_dashboard(): void
     {
-        $owner = User::factory()->create();
-        $otherOwner = User::factory()->create();
+        $owner = User::factory()->seller()->create();
+        $otherOwner = User::factory()->seller()->create();
 
         $ownVendor = $this->createVendor($owner, 'Owner Store', 'owner-store');
         $otherVendor = $this->createVendor($otherOwner, 'Other Store', 'other-store');
@@ -158,7 +159,7 @@ class VendorManagementUiTest extends TestCase
 
     public function test_suspended_membership_cannot_open_vendor_dashboard(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->seller()->create();
         $vendor = $this->createVendor($owner, 'Suspended Access Store', 'suspended-access-store');
 
         $vendor->memberships()->where('user_id', $owner->getKey())->update([

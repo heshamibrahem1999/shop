@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Identity\Enums\AccountType;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -18,13 +19,28 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(VendorAccessSeeder::class);
 
-        User::query()->firstOrCreate(
+        // Demo seller that owns the seeded Cairo Living store.
+        $seller = User::query()->updateOrCreate(
             ['email' => 'test@example.com'],
             [
-                'name' => 'Test User',
+                'name' => 'Test Seller',
                 'password' => Hash::make('password'),
+                'account_type' => AccountType::Seller,
             ],
         );
+
+        // Demo buyer for trying the storefront.
+        $buyer = User::query()->updateOrCreate(
+            ['email' => 'buyer@example.com'],
+            [
+                'name' => 'Demo Buyer',
+                'password' => Hash::make('password'),
+                'account_type' => AccountType::Buyer,
+            ],
+        );
+
+        $seller->forceFill(['email_verified_at' => now()])->save();
+        $buyer->forceFill(['email_verified_at' => now()])->save();
 
         $this->call(CatalogSeeder::class);
     }

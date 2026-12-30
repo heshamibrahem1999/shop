@@ -2,13 +2,21 @@
 
 namespace App\Livewire\Auth;
 
+use App\Application\Sellers\Actions\CreateVendorAction;
+use App\Application\Sellers\DTOs\CreateVendorData;
+use App\Domain\Identity\Enums\AccountType;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -16,6 +24,8 @@ use Livewire\Component;
 #[Title('Create your Shop account')]
 final class Register extends Component
 {
+    public string $account_type = 'buyer';
+
     public string $name = '';
 
     public string $email = '';
@@ -24,26 +34,111 @@ final class Register extends Component
 
     public string $password_confirmation = '';
 
+    public string $store_name = '';
+
+    public string $store_slug = '';
+
+    public ?string $store_phone = null;
+
+    #[Locked]
+    public bool $slugManuallyEdited = false;
+
+    public function mount(Request $request): void
+    {
+        if ($request->query('type') === AccountType::Seller->value) {
+            $this->account_type = AccountType::Seller->value;
+        }
+    }
+
+    public function chooseAccountType(string $type): void
+    {
+        if (AccountType::tryFrom($type) !== null) {
+            $this->account_type = $type;
+            $this->resetValidation(['store_name', 'store_slug']);
+        }
+    }
+
+    public function updatedStoreName(): void
+    {
+        if (! $this->slugManuallyEdited) {
+            $this->store_slug = Str::slug($this->store_name);
+        }
+    }
+
+    public function updatedStoreSlug(): void
+    {
+        $this->slugManuallyEdited = true;
+    }
+
+    public function isSeller(): bool
+    {
+        return $this->account_type === AccountType::Seller->value;
+    }
+
     public function register(): RedirectResponse
     {
         $this->email = Str::lower(trim($this->email));
 
-        $validated = $this->validate([
+        $rules = [
+            'account_type' => ['required', Rule::enum(AccountType::class)],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(10), 'confirmed'],
-        ]);
+        ];
 
-        $user = User::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-        ]);
+        if ($this->isSeller()) {
+            $rules['store_name'] = ['required', 'string', 'max:150'];
+            $rules['store_slug'] = [
+                'required',
+                'string',
+                'max:160',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                Rule::unique('vendors', 'slug'),
+            ];
+            $rules['store_phone'] = ['nullable', 'string', 'max:32'];
+        }
+
+        $validated = $this->validate($rules);
+
+        $accountType = AccountType::from($validated['account_type']);
+
+        [$user, $vendor] = DB::transaction(function () use ($validated, $accountType): array {
+            $user = User::query()->create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'account_type' => $accountType,
+            ]);
+
+            $vendor = null;
+
+            if ($accountType === AccountType::Seller) {
+                $vendor = app(CreateVendorAction::class)->execute($user, new CreateVendorData(
+                    name: $validated['store_name'],
+                    slug: $validated['store_slug'],
+                    email: $validated['email'],
+                    phone: $validated['store_phone'] ?? null,
+                    defaultCurrency: 'EGP',
+                ));
+            }
+
+            return [$user, $vendor];
+        });
+
+        event(new Registered($user));
 
         Auth::guard('web')->login($user);
         session()->regenerate();
 
-        return redirect()->route('vendor.index');
+        if ($vendor !== null) {
+            session()->flash('status', 'Welcome to Shop. Verify your email to open your seller workspace — your store is pending review.');
+
+            return redirect()->route('vendor.dashboard', ['vendor' => $vendor->public_id]);
+        }
+
+        session()->flash('status', 'Welcome to Shop. We sent a verification link to your email address.');
+
+        return redirect()->route('home');
     }
 
     public function render(): View
