@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'currency',
     'subtotal_minor',
     'shipping_minor',
+    'shipping_zone_name',
     'discount_minor',
     'coupon_code',
     'total_minor',

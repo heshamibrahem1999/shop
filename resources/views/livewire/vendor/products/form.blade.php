@@ -94,6 +94,14 @@
             </div>
 
             <div>
+                <label for="low_stock_threshold" class="label">Low-stock alert at <span class="font-normal text-slate-400">(optional)</span></label>
+                <input id="low_stock_threshold" type="number" min="0" wire:model="low_stock_threshold" placeholder="Store default"
+                    class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
+                <p class="mt-1.5 text-xs text-slate-500">Alert the team when stock falls to this level. Empty uses the store default.</p>
+                @error('low_stock_threshold') <p class="field-error">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
                 <label for="status" class="label">Status</label>
                 <select id="status" wire:model="status"
                     class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">

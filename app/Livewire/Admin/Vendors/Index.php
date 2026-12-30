@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Vendors;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
 use App\Livewire\Admin\Concerns\AuthorizesAdmin;
@@ -109,7 +110,13 @@ final class Index extends Component
             ]);
         }
 
+        $fromStatus = $vendor->status->value;
         $vendor->forceFill(['status' => $to])->save();
+
+        app(AdminAuditLogger::class)->log('vendor.'.$verb, $vendor, [
+            'from_status' => $fromStatus,
+            'to_status' => $to->value,
+        ]);
 
         session()->flash('status', "{$vendor->name} has been {$verb}.");
     }

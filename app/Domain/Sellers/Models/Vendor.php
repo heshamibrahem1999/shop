@@ -8,6 +8,7 @@ use App\Domain\Returns\Models\OrderReturn;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Enums\VendorStatus;
+use App\Domain\Shipping\Models\ShippingZone;
 use App\Models\User;
 use App\Support\Models\HasPublicId;
 use Database\Factories\VendorFactory;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
     'phone',
     'status',
     'default_currency',
+    'low_stock_threshold',
     'settings',
     'created_by_user_id',
 ])]
@@ -49,6 +51,7 @@ class Vendor extends Model
         return [
             'status' => VendorStatus::class,
             'settings' => 'array',
+            'low_stock_threshold' => 'integer',
         ];
     }
 
@@ -65,6 +68,11 @@ class Vendor extends Model
     public function orderReturns(): HasMany
     {
         return $this->hasMany(OrderReturn::class);
+    }
+
+    public function shippingZones(): HasMany
+    {
+        return $this->hasMany(ShippingZone::class);
     }
 
     public function reviews(): HasManyThrough

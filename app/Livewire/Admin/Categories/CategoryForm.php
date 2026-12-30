@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Categories;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Catalog\Models\Category;
 use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
@@ -127,9 +128,16 @@ final class CategoryForm extends Component
 
         if ($this->category !== null) {
             $this->category->update($attributes);
+            app(AdminAuditLogger::class)->log('category.updated', $this->category, [
+                'slug' => $attributes['slug'],
+                'is_active' => $attributes['is_active'],
+            ]);
             $message = 'Category updated.';
         } else {
-            Category::query()->create($attributes);
+            $category = Category::query()->create($attributes);
+            app(AdminAuditLogger::class)->log('category.created', $category, [
+                'slug' => $attributes['slug'],
+            ]);
             $message = 'Category created.';
         }
 

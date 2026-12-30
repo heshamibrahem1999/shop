@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Reviews;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Reviews\Models\ProductReview;
 use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
@@ -39,6 +40,11 @@ final class Index extends Component
         $review = $this->findReview($reviewPublicId);
         $review->forceFill(['is_hidden' => true])->save();
 
+        app(AdminAuditLogger::class)->log('review.hidden', $review, [
+            'product' => $review->product?->name,
+            'rating' => $review->rating,
+        ], $review->title ?: 'Review by '.$review->user?->name);
+
         session()->flash('status', 'Review hidden. It no longer shows on the product page or counts toward the rating.');
     }
 
@@ -47,12 +53,26 @@ final class Index extends Component
         $review = $this->findReview($reviewPublicId);
         $review->forceFill(['is_hidden' => false])->save();
 
+        app(AdminAuditLogger::class)->log('review.unhidden', $review, [
+            'product' => $review->product?->name,
+            'rating' => $review->rating,
+        ], $review->title ?: 'Review by '.$review->user?->name);
+
         session()->flash('status', 'Review restored to the product page.');
     }
 
     public function delete(string $reviewPublicId): void
     {
-        $this->findReview($reviewPublicId)->delete();
+        $review = $this->findReview($reviewPublicId);
+        $reviewLabel = $review->title ?: 'Review by '.$review->user?->name;
+        $reviewMeta = [
+            'product' => $review->product?->name,
+            'rating' => $review->rating,
+            'review_id' => $review->getKey(),
+        ];
+        $review->delete();
+
+        app(AdminAuditLogger::class)->log('review.deleted', null, $reviewMeta, $reviewLabel);
 
         session()->flash('status', 'Review deleted.');
     }

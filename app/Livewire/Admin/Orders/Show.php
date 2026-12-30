@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Orders;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Application\Ordering\UpdateOrderStatusAction;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\Order;
@@ -35,7 +36,14 @@ final class Show extends Component
 
         abort_if($next === null, 422);
 
+        $fromStatus = $this->order->status->value;
         $this->order = app(UpdateOrderStatusAction::class)->execute($this->order, $next);
+
+        app(AdminAuditLogger::class)->log('order.status_changed', $this->order, [
+            'from_status' => $fromStatus,
+            'to_status' => $next->value,
+            'vendor' => $this->order->vendor?->name,
+        ], 'Order '.$this->order->reference());
 
         session()->flash('status', 'Order '.$this->order->reference().' is now '.$next->label().'.');
     }

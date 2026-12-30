@@ -55,6 +55,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'deal_ends_at',
     'currency',
     'stock_quantity',
+    'low_stock_threshold',
     'status',
 ])]
 class Product extends Model implements HasMedia
@@ -76,6 +77,7 @@ class Product extends Model implements HasMedia
             'deal_starts_at' => 'datetime',
             'deal_ends_at' => 'datetime',
             'stock_quantity' => 'integer',
+            'low_stock_threshold' => 'integer',
             'status' => ProductStatus::class,
         ];
     }
@@ -269,6 +271,22 @@ class Product extends Model implements HasMedia
     public function isInStock(): bool
     {
         return $this->stock_quantity > 0;
+    }
+
+    /**
+     * Stock level at or below which the store team is alerted: the
+     * product's own threshold, else the store default, else 5.
+     */
+    public function effectiveLowStockThreshold(): int
+    {
+        return $this->low_stock_threshold
+            ?? $this->vendor?->low_stock_threshold
+            ?? 5;
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->stock_quantity <= $this->effectiveLowStockThreshold();
     }
 
     public function imageUrl(): ?string

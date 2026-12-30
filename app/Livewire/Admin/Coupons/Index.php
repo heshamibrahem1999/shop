@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Coupons;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Promotions\Models\Coupon;
 use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
@@ -32,6 +33,11 @@ final class Index extends Component
         $coupon = Coupon::query()->where('public_id', $couponPublicId)->firstOrFail();
         $coupon->forceFill(['is_active' => ! $coupon->is_active])->save();
 
+        app(AdminAuditLogger::class)->log(
+            $coupon->is_active ? 'coupon.activated' : 'coupon.deactivated',
+            $coupon,
+        );
+
         session()->flash('status', $coupon->is_active
             ? "Coupon {$coupon->code} is active again."
             : "Coupon {$coupon->code} has been deactivated.");
@@ -50,7 +56,13 @@ final class Index extends Component
             ]);
         }
 
+        $couponCode = $coupon->code;
+        $couponId = $coupon->getKey();
         $coupon->delete();
+
+        app(AdminAuditLogger::class)->log('coupon.deleted', null, [
+            'coupon_id' => $couponId,
+        ], $couponCode);
 
         session()->flash('status', "Coupon {$coupon->code} deleted.");
     }

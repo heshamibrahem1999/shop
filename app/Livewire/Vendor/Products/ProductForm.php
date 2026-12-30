@@ -48,6 +48,8 @@ final class ProductForm extends Component
 
     public int $stock_quantity = 0;
 
+    public ?int $low_stock_threshold = null;
+
     public string $status = 'draft';
 
     public ?string $deal_price = null;
@@ -83,6 +85,7 @@ final class ProductForm extends Component
                 : $this->minorToDecimal($product->compare_at_price_minor);
             $this->currency = $product->currency;
             $this->stock_quantity = $product->stock_quantity;
+            $this->low_stock_threshold = $product->low_stock_threshold;
             $this->status = $product->status->value;
             $this->deal_price = $product->deal_price_minor === null
                 ? null
@@ -138,6 +141,7 @@ final class ProductForm extends Component
             'compare_at_price' => ['nullable', 'numeric', 'gt:price'],
             'currency' => ['required', 'string', Rule::in(['EGP', 'USD', 'SAR'])],
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'status' => ['required', Rule::enum(ProductStatus::class)],
             'deal_price' => ['nullable', 'numeric', 'gt:0', 'lt:price', 'required_with:deal_starts_at,deal_ends_at'],
             'deal_starts_at' => ['nullable', 'date', 'required_with:deal_price'],
@@ -179,6 +183,7 @@ final class ProductForm extends Component
                 : $this->decimalToMinor($validated['compare_at_price'], $validated['currency']),
             'currency' => $validated['currency'],
             'stock_quantity' => $validated['stock_quantity'],
+            'low_stock_threshold' => $validated['low_stock_threshold'] ?? null,
             'status' => $validated['status'],
             'deal_price_minor' => empty($validated['deal_price'])
                 ? null

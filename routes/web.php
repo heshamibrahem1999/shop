@@ -6,6 +6,8 @@ use App\Http\Controllers\Orders\InvoiceController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\StoreController;
+use App\Http\Controllers\Vendor\ReportExportController;
+use App\Livewire\Admin\Audit\Index as AdminAudit;
 use App\Livewire\Admin\Categories\CategoryForm;
 use App\Livewire\Admin\Categories\Index as AdminCategories;
 use App\Livewire\Admin\Coupons\CouponForm;
@@ -16,6 +18,7 @@ use App\Livewire\Admin\Orders\Show as AdminOrderShow;
 use App\Livewire\Admin\Products\Index as AdminProducts;
 use App\Livewire\Admin\Returns\Index as AdminReturns;
 use App\Livewire\Admin\Reviews\Index as AdminReviews;
+use App\Livewire\Admin\Search\Index as AdminSearch;
 use App\Livewire\Admin\Vendors\Index as AdminVendors;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -36,7 +39,9 @@ use App\Livewire\Vendor\Orders\Index as VendorOrders;
 use App\Livewire\Vendor\Orders\Show as VendorOrderShow;
 use App\Livewire\Vendor\Products\Index as VendorProducts;
 use App\Livewire\Vendor\Products\ProductForm;
+use App\Livewire\Vendor\Reports\Index as VendorReports;
 use App\Livewire\Vendor\Reviews\Index as VendorReviews;
+use App\Livewire\Vendor\Shipping\Index as VendorShipping;
 use App\Livewire\Vendor\Team\Index as VendorTeam;
 use Illuminate\Support\Facades\Route;
 
@@ -100,6 +105,10 @@ Route::middleware(['auth', 'verified', 'seller'])
         Route::get('/{vendor}/orders/{order}', VendorOrderShow::class)->name('orders.show');
         Route::get('/{vendor}/reviews', VendorReviews::class)->name('reviews.index');
         Route::get('/{vendor}/team', VendorTeam::class)->name('team.index');
+        Route::get('/{vendor}/reports', VendorReports::class)->name('reports.index');
+        Route::get('/{vendor}/reports/orders.csv', [ReportExportController::class, 'orders'])->name('reports.orders.csv');
+        Route::get('/{vendor}/reports/products.csv', [ReportExportController::class, 'products'])->name('reports.products.csv');
+        Route::get('/{vendor}/shipping', VendorShipping::class)->name('shipping.index');
     });
 
 Route::middleware(['auth', 'verified', 'admin'])
@@ -116,6 +125,8 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/orders/{order}', AdminOrderShow::class)->name('orders.show');
         Route::get('/reviews', AdminReviews::class)->name('reviews.index');
         Route::get('/returns', AdminReturns::class)->name('returns.index');
+        Route::get('/audit', AdminAudit::class)->name('audit.index');
+        Route::get('/search', AdminSearch::class)->name('search.index');
         Route::get('/coupons', AdminCoupons::class)->name('coupons.index');
         Route::get('/coupons/create', CouponForm::class)->name('coupons.create');
         Route::get('/coupons/{coupon}/edit', CouponForm::class)->name('coupons.edit');

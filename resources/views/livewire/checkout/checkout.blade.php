@@ -72,13 +72,13 @@
                         </div>
                         <div>
                             <label for="city" class="label">City</label>
-                            <input id="city" type="text" wire:model="city" autocomplete="address-level2" required
+                            <input id="city" type="text" wire:model.live.debounce.500ms="city" autocomplete="address-level2" required
                                 class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                             @error('city') <p class="field-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="state" class="label">Governorate / state <span class="font-normal text-slate-400">(optional)</span></label>
-                            <input id="state" type="text" wire:model="state" autocomplete="address-level1"
+                            <input id="state" type="text" wire:model.live.debounce.500ms="state" autocomplete="address-level1"
                                 class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                             @error('state') <p class="field-error">{{ $message }}</p> @enderror
                         </div>
@@ -169,15 +169,17 @@
                             <dd class="font-semibold text-emerald-700">−{{ \App\Support\Money\MoneyFormatter::formatMinor($couponPreview['discount_minor'], $currency) }}</dd>
                         </div>
                     @endif
+                    @foreach (collect($shippingPreview)->where('currency', $currency) as $shippingLine)
+                        <div class="flex items-center justify-between">
+                            <dt class="text-slate-500">Shipping · {{ $shippingLine['vendor_name'] }}{{ $shippingLine['zone_name'] ? ' ('.$shippingLine['zone_name'].')' : '' }}</dt>
+                            <dd class="font-semibold {{ $shippingLine['fee_minor'] === 0 ? 'text-emerald-700' : 'text-slate-950' }}">{{ $shippingLine['fee_minor'] === 0 ? 'Free' : \App\Support\Money\MoneyFormatter::formatMinor($shippingLine['fee_minor'], $currency) }}</dd>
+                        </div>
+                    @endforeach
                     <div class="flex items-center justify-between">
                         <dt class="font-semibold text-slate-950">Total{{ count($totalsByCurrency) > 1 ? ' ('.$currency.')' : '' }}</dt>
-                        <dd class="text-base font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($minor - ($couponPreview && $couponPreview['currency'] === $currency ? $couponPreview['discount_minor'] : 0), $currency) }}</dd>
+                        <dd class="text-base font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($minor - ($couponPreview && $couponPreview['currency'] === $currency ? $couponPreview['discount_minor'] : 0) + collect($shippingPreview)->where('currency', $currency)->sum('fee_minor'), $currency) }}</dd>
                     </div>
                 @endforeach
-                <div class="flex items-center justify-between">
-                    <dt class="text-slate-500">Shipping</dt>
-                    <dd class="font-semibold text-emerald-700">Free</dd>
-                </div>
             </dl>
             <p class="mt-4 text-xs leading-5 text-slate-500">Items from different stores become separate orders, one per store. You pay each store on delivery.</p>
 

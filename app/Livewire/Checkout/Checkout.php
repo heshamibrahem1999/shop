@@ -5,6 +5,7 @@ namespace App\Livewire\Checkout;
 use App\Application\Ordering\CartService;
 use App\Application\Ordering\PlaceOrderAction;
 use App\Application\Promotions\CouponService;
+use App\Application\Shipping\ShippingService;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\PaymentMethod;
 use App\Domain\Ordering\Exceptions\EmptyCartException;
@@ -77,6 +78,11 @@ final class Checkout extends Component
         }
 
         return null;
+    }
+
+    public function updatedAddressId(): void
+    {
+        $this->use_new_address = false;
     }
 
     public function updatedCouponCode(): void
@@ -220,6 +226,7 @@ final class Checkout extends Component
         return view('livewire.checkout.checkout', [
             'lines' => $cart->lines(),
             'totalsByCurrency' => $cart->totalsByCurrency(),
+            'shippingPreview' => $this->previewShipping($couponPreview),
             'couponPreview' => $couponPreview,
             'couponPreviewError' => $couponPreviewError,
             'addresses' => $this->user()->addresses()
@@ -255,6 +262,76 @@ final class Checkout extends Component
             'currency' => $coupon->currency,
             'discount_minor' => (int) array_sum($allocation),
         ];
+    }
+
+    /**
+     * Delivery fee per store for the address currently chosen, priced
+     * the same way order placement will price it. The coupon discount
+     * is shared across eligible stores first, since the free-over
+     * threshold looks at the discounted goods total.
+     *
+     * @param  array{code: string, currency: string, discount_minor: int}|null  $couponPreview
+     * @return array<int, array{vendor_name: string, currency: string, fee_minor: int, zone_name: string|null}>
+     */
+    private function previewShipping(?array $couponPreview): array
+    {
+        if ($this->use_new_address) {
+            $state = $this->state;
+            $city = $this->city;
+        } else {
+            $address = $this->address_id !== null
+                ? $this->user()->addresses()->find($this->address_id)
+                : null;
+            $state = $address?->state;
+            $city = $address?->city;
+        }
+
+        $groups = app(CartService::class)->lines()
+            ->groupBy(fn ($line): string => $line->product->vendor_id.'|'.$line->product->currency);
+
+        $discountByGroup = [];
+
+        if ($couponPreview !== null && $this->applied_coupon_code !== null) {
+            try {
+                $coupons = app(CouponService::class);
+                $coupon = $coupons->findUsable($this->applied_coupon_code, $this->user());
+                $eligibleSubtotals = $groups
+                    ->filter(fn ($vendorLines): bool => $vendorLines->first()->product->currency === $coupon->currency)
+                    ->map(fn ($vendorLines): int => (int) $vendorLines->sum(
+                        fn ($line): int => $line->lineTotalMinor(),
+                    ))
+                    ->all();
+                $discountByGroup = $coupons->allocate($coupon, $eligibleSubtotals);
+            } catch (ValidationException) {
+                $discountByGroup = [];
+            }
+        }
+
+        $shipping = app(ShippingService::class);
+        $preview = [];
+
+        foreach ($groups as $groupKey => $vendorLines) {
+            $first = $vendorLines->first();
+            $subtotalMinor = (int) $vendorLines->sum(fn ($line): int => $line->lineTotalMinor());
+            $discountMinor = (int) ($discountByGroup[$groupKey] ?? 0);
+
+            $quote = $shipping->quote(
+                $first->product->vendor_id,
+                $first->product->currency,
+                $state,
+                $city,
+                $subtotalMinor - $discountMinor,
+            );
+
+            $preview[] = [
+                'vendor_name' => $first->product->vendor->name,
+                'currency' => $first->product->currency,
+                'fee_minor' => $quote['fee_minor'],
+                'zone_name' => $quote['zone']?->name,
+            ];
+        }
+
+        return $preview;
     }
 
     private function user(): User

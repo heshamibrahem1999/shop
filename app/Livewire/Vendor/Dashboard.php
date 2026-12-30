@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Vendor;
 
+use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Models\Vendor;
 use Illuminate\Contracts\View\View;
@@ -46,8 +47,16 @@ final class Dashboard extends Component
 
         Gate::authorize('view', $vendor);
 
+        $lowStockProducts = $vendor->products()
+            ->where('status', ProductStatus::Active->value)
+            ->orderBy('stock_quantity')
+            ->get()
+            ->filter(fn ($product): bool => $product->isLowStock())
+            ->values();
+
         return view('livewire.vendor.dashboard', [
             'vendor' => $vendor,
+            'lowStockProducts' => $lowStockProducts,
         ]);
     }
 }

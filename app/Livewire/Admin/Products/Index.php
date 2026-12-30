@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Products;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Sellers\Enums\VendorStatus;
@@ -61,7 +62,13 @@ final class Index extends Component
             ]);
         }
 
+        $fromStatus = $product->status->value;
         $product->forceFill(['status' => ProductStatus::Archived])->save();
+
+        app(AdminAuditLogger::class)->log('product.archived', $product, [
+            'from_status' => $fromStatus,
+            'vendor' => $product->vendor?->name,
+        ]);
 
         session()->flash('status', "{$product->name} has been archived and is no longer on sale.");
     }
@@ -85,6 +92,11 @@ final class Index extends Component
             : ProductStatus::Draft;
 
         $product->forceFill(['status' => $restored])->save();
+
+        app(AdminAuditLogger::class)->log('product.restored', $product, [
+            'to_status' => $restored->value,
+            'vendor' => $product->vendor?->name,
+        ]);
 
         session()->flash('status', "{$product->name} has been restored as {$restored->label()}.");
     }

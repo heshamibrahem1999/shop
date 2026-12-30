@@ -111,6 +111,24 @@
         </section>
     </div>
 
+    @if ($lowStockProducts->isNotEmpty())
+        <section class="mt-8 rounded-3xl border border-amber-200 bg-amber-50 p-6" aria-labelledby="low-stock-title">
+            <h2 id="low-stock-title" class="text-lg font-semibold text-amber-950">Low stock alerts ({{ $lowStockProducts->count() }})</h2>
+            <p class="mt-1 text-sm text-amber-900">These products are at or below their alert level.</p>
+            <ul class="mt-4 divide-y divide-amber-200/70">
+                @foreach ($lowStockProducts as $lowStockProduct)
+                    <li wire:key="low-stock-{{ $lowStockProduct->public_id }}" class="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <span class="font-semibold text-amber-950">{{ $lowStockProduct->name }}</span>
+                        <span class="text-sm text-amber-900">
+                            {{ $lowStockProduct->stock_quantity }} left · alert at {{ $lowStockProduct->effectiveLowStockThreshold() }}
+                            <a href="{{ route('vendor.products.edit', ['vendor' => $vendor->public_id, 'product' => $lowStockProduct->public_id]) }}" class="ml-2 font-semibold text-brand-800 underline underline-offset-2">Restock</a>
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <section class="mt-8 card p-6">
         <h2 class="text-lg font-semibold text-slate-950">Marketplace tools</h2>
         <p class="mt-1 text-sm text-slate-500">Tools for running your store on Shop.</p>
@@ -135,15 +153,21 @@
                 <p class="mt-1 text-xs leading-5 text-slate-500">Invite teammates and manage their roles and access.</p>
                 <span class="mt-3 inline-flex rounded-full bg-brand-700 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->active_members_count }} active</span>
             </a>
-            @foreach ([
-                ['Inventory', 'Stock quantities are set on each product.'],
-            ] as $tool)
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p class="font-semibold text-slate-800">{{ $tool[0] }}</p>
-                    <p class="mt-1 text-xs leading-5 text-slate-500">{{ $tool[1] }}</p>
-                    <span class="mt-3 inline-flex rounded-full bg-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600">Coming soon</span>
-                </div>
-            @endforeach
+            <a href="{{ route('vendor.reports.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
+                <p class="font-semibold text-slate-800">Sales reports</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Revenue, orders and top products by day, week or month, with CSV exports.</p>
+            </a>
+            <a href="{{ route('vendor.shipping.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
+                <p class="font-semibold text-slate-800">Shipping &amp; stock alerts</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Delivery zones by governorate and city, free-over thresholds and low-stock levels.</p>
+                @if ($lowStockProducts->isNotEmpty())
+                    <span class="mt-3 inline-flex rounded-full bg-amber-400 px-2 py-1 text-[11px] font-semibold text-slate-950">{{ $lowStockProducts->count() }} low stock</span>
+                @endif
+            </a>
+            <a href="{{ route('store.show', ['slug' => $vendor->slug]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
+                <p class="font-semibold text-slate-800">Public storefront</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">See your store the way shoppers see it.</p>
+            </a>
         </div>
     </section>
 </div>

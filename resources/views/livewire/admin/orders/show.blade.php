@@ -37,7 +37,7 @@
                 @if ((int) $order->discount_minor > 0)
                     <div class="flex items-center justify-between"><dt class="text-emerald-700">Coupon {{ $order->coupon_code }}</dt><dd class="font-semibold text-emerald-700">−{{ $order->formattedDiscount() }}</dd></div>
                 @endif
-                <div class="flex items-center justify-between"><dt class="text-slate-500">Shipping</dt><dd class="font-semibold text-emerald-700">{{ $order->shipping_minor === 0 ? 'Free' : $order->formattedShipping() }}</dd></div>
+                <div class="flex items-center justify-between"><dt class="text-slate-500">Shipping{{ $order->shipping_zone_name ? ' ('.$order->shipping_zone_name.')' : '' }}</dt><dd class="font-semibold text-emerald-700">{{ $order->shipping_minor === 0 ? 'Free' : $order->formattedShipping() }}</dd></div>
                 <div class="flex items-center justify-between border-t border-slate-100 pt-3"><dt class="font-semibold text-slate-950">Total</dt><dd class="text-base font-bold text-slate-950">{{ $order->formattedTotal() }}</dd></div>
             </dl>
         </section>

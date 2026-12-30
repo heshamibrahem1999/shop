@@ -4,6 +4,7 @@ namespace App\Application\Ordering;
 
 use App\Application\Promotions\CouponService;
 use App\Application\Sellers\VendorMemberNotifier;
+use App\Application\Shipping\ShippingService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\OrderStatus;
@@ -13,6 +14,7 @@ use App\Domain\Ordering\Exceptions\InsufficientStockException;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Promotions\Models\CouponUsage;
 use App\Models\User;
+use App\Notifications\LowStockNotification;
 use App\Notifications\NewOrderNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,7 @@ final class PlaceOrderAction
         private readonly CartService $cart,
         private readonly CouponService $coupons,
         private readonly VendorMemberNotifier $memberNotifier,
+        private readonly ShippingService $shipping,
     ) {}
 
     /**
@@ -56,10 +59,11 @@ final class PlaceOrderAction
             throw new EmptyCartException;
         }
 
-        $orders = DB::transaction(function () use ($user, $address, $paymentMethod, $notes, $couponCode, $lines): Collection {
+        [$orders, $lowStockAlerts] = DB::transaction(function () use ($user, $address, $paymentMethod, $notes, $couponCode, $lines): array {
             // Re-read every product fresh and locked, in a stable order,
             // so prices, availability and stock are current.
             $products = Product::query()
+                ->with('vendor')
                 ->whereIn('id', $lines->map(fn (CartLine $line): int => $line->product->getKey()))
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -133,6 +137,19 @@ final class PlaceOrderAction
                     $subtotalMinor = (int) $vendorLines->sum(fn (CartLine $line): int => $line->lineTotalMinor());
                     $discountMinor = (int) ($discountByGroup[$groupKey] ?? 0);
 
+                    // Delivery is priced per store from its shipping
+                    // zones, matched on the address governorate/city.
+                    // The free-over threshold looks at what the buyer
+                    // pays for goods after any coupon. Stores without
+                    // a matching zone ship free.
+                    $shippingQuote = $this->shipping->quote(
+                        $first->product->vendor_id,
+                        $first->product->currency,
+                        $address->state,
+                        $address->city,
+                        $subtotalMinor - $discountMinor,
+                    );
+
                     $order = Order::query()->create([
                         'user_id' => $user->getKey(),
                         'vendor_id' => $first->product->vendor_id,
@@ -142,10 +159,11 @@ final class PlaceOrderAction
                         'payment_status' => 'unpaid',
                         'currency' => $first->product->currency,
                         'subtotal_minor' => $subtotalMinor,
-                        'shipping_minor' => 0,
+                        'shipping_minor' => $shippingQuote['fee_minor'],
+                        'shipping_zone_name' => $shippingQuote['zone']?->name,
                         'discount_minor' => $discountMinor,
                         'coupon_code' => $discountMinor > 0 ? $coupon?->code : null,
-                        'total_minor' => $subtotalMinor - $discountMinor,
+                        'total_minor' => $subtotalMinor - $discountMinor + $shippingQuote['fee_minor'],
                         'recipient_name' => $address->recipient_name,
                         'phone' => $address->phone,
                         'country_code' => $address->country_code,
@@ -186,9 +204,27 @@ final class PlaceOrderAction
                 ]);
             }
 
+            // Products whose stock crossed their alert level with
+            // this order. Alerting once per crossing: a product
+            // already at or below the level does not alert again
+            // until it has been restocked above it.
+            $lowStockAlerts = [];
+
+            foreach ($freshLines as $line) {
+                $threshold = $line->product->effectiveLowStockThreshold();
+                $stockBefore = (int) $line->product->stock_quantity;
+                $stockAfter = $stockBefore - $line->quantity;
+
+                if ($stockBefore > $threshold && $stockAfter <= $threshold) {
+                    $product = clone $line->product;
+                    $product->stock_quantity = $stockAfter;
+                    $lowStockAlerts[] = [$product, $threshold];
+                }
+            }
+
             $this->cart->clear();
 
-            return $orders;
+            return [$orders, $lowStockAlerts];
         });
 
         // Tell the store team members who handle orders. Sent after the
@@ -200,6 +236,14 @@ final class PlaceOrderAction
                 $order->vendor,
                 ['vendor_owner', 'vendor_admin', 'fulfillment_staff'],
                 NewOrderNotification::forOrder($order),
+            );
+        }
+
+        foreach ($lowStockAlerts as [$product, $threshold]) {
+            $this->memberNotifier->notify(
+                $product->vendor,
+                ['vendor_owner', 'vendor_admin', 'inventory_manager'],
+                LowStockNotification::forProduct($product, $threshold),
             );
         }
 

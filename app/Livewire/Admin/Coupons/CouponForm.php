@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Coupons;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Promotions\Enums\CouponType;
 use App\Domain\Promotions\Models\Coupon;
 use App\Livewire\Admin\Concerns\AuthorizesAdmin;
@@ -113,9 +114,18 @@ final class CouponForm extends Component
 
         if ($this->coupon !== null) {
             $this->coupon->update($attributes);
+            app(AdminAuditLogger::class)->log('coupon.updated', $this->coupon, [
+                'type' => $attributes['type'],
+                'currency' => $attributes['currency'],
+                'is_active' => $attributes['is_active'],
+            ]);
             $message = 'Coupon updated.';
         } else {
-            Coupon::query()->create($attributes);
+            $coupon = Coupon::query()->create($attributes);
+            app(AdminAuditLogger::class)->log('coupon.created', $coupon, [
+                'type' => $attributes['type'],
+                'currency' => $attributes['currency'],
+            ]);
             $message = 'Coupon created.';
         }
 

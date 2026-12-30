@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Categories;
 
+use App\Application\Admin\AdminAuditLogger;
 use App\Domain\Catalog\Models\Category;
 use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
@@ -48,7 +49,15 @@ final class Index extends Component
         }
 
         $imagePath = $category->image_path;
+        $categoryName = $category->name;
+        $categorySlug = $category->slug;
+        $categoryId = $category->getKey();
         $category->delete();
+
+        app(AdminAuditLogger::class)->log('category.deleted', null, [
+            'slug' => $categorySlug,
+            'category_id' => $categoryId,
+        ], $categoryName);
 
         if ($imagePath !== null && str_starts_with($imagePath, 'storage/')) {
             Storage::disk('public')->delete(substr($imagePath, strlen('storage/')));
