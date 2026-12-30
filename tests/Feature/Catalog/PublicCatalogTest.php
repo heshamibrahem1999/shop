@@ -128,6 +128,9 @@ class PublicCatalogTest extends TestCase
 
         $this->assertDatabaseHas('categories', ['slug' => 'electronics']);
         $this->assertDatabaseHas('vendors', ['slug' => 'cairo-living', 'status' => 'active']);
-        $this->assertDatabaseCount('products', 17);
+        $this->assertDatabaseHas('vendors', ['slug' => 'north-star-store', 'status' => 'active']);
+        $this->assertDatabaseHas('vendors', ['slug' => 'delta-home-goods', 'status' => 'active']);
+        // 17 base catalog products + 10 demo-store products.
+        $this->assertDatabaseCount('products', 27);
     }
 }

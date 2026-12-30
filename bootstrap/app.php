@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdminAccount;
 use App\Http\Middleware\EnsureSellerAccount;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             SetLocale::class,
+        ]);
+
+        $middleware->api(append: [
+            SetApiLocale::class,
         ]);
 
         $middleware->alias([

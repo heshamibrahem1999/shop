@@ -197,6 +197,7 @@ return [
     */
 
     'defaults' => [
+        // Notifications and mail.
         'supervisor-1' => [
             'connection' => 'redis',
             'queue' => ['default'],
@@ -206,8 +207,22 @@ return [
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 128,
-            'tries' => 1,
-            'timeout' => 60,
+            'tries' => 3,
+            'timeout' => 90,
+            'nice' => 0,
+        ],
+        // Product image conversions (MEDIA_QUEUE=media).
+        'supervisor-media' => [
+            'connection' => 'redis',
+            'queue' => ['media'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 3,
+            'timeout' => 180,
             'nice' => 0,
         ],
     ],
@@ -216,6 +231,11 @@ return [
         'production' => [
             'supervisor-1' => [
                 'maxProcesses' => 10,
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 3,
+            ],
+            'supervisor-media' => [
+                'maxProcesses' => 4,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],

@@ -39,4 +39,9 @@ vendor/bin/phpstan analyse
 npm run dev
 ```
 
-Architecture notes live in `docs/architecture/`.
+The storefront speaks English and Arabic (full RTL), and a Sanctum
+JSON API is available under `/api/v1` — see [docs/api.md](docs/api.md).
+Production deployment (Nginx, PHP-FPM, MySQL, Redis, Horizon,
+scheduler, backups) is covered in
+[docs/deployment.md](docs/deployment.md). Architecture notes live in
+`docs/architecture/`.
