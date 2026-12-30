@@ -8,6 +8,7 @@ use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -18,6 +19,8 @@ use Livewire\Component;
 #[Title('Admin dashboard')]
 final class Dashboard extends Component
 {
+    use AuthorizesAdmin;
+
     public function render(): View
     {
         $vendorCounts = Vendor::query()

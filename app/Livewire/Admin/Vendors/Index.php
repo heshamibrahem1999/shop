@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Vendors;
 
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -16,6 +17,7 @@ use Livewire\WithPagination;
 #[Title('Admin vendors')]
 final class Index extends Component
 {
+    use AuthorizesAdmin;
     use WithPagination;
 
     #[Url]

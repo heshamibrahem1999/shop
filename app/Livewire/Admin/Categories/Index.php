@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Categories;
 
 use App\Domain\Catalog\Models\Category;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -16,6 +17,7 @@ use Livewire\WithPagination;
 #[Title('Admin categories')]
 final class Index extends Component
 {
+    use AuthorizesAdmin;
     use WithPagination;
 
     #[Url]

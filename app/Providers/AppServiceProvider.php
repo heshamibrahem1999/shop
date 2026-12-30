@@ -6,6 +6,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Policies\ProductPolicy;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Policies\VendorPolicy;
+use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Support\Facades\Event;
@@ -22,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(Registered::class, SendEmailVerificationNotification::class);
+
+        Gate::define('admin', fn (User $user): bool => $user->isAdmin());
 
         Gate::policy(Vendor::class, VendorPolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);

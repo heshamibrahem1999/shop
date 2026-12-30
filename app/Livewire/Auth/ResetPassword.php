@@ -7,8 +7,10 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
@@ -46,6 +48,18 @@ final class ResetPassword extends Component
             'password' => ['required', 'string', PasswordRule::min(10), 'confirmed'],
         ]);
 
+        $throttleKey = 'password-reset|'.$validated['email'].'|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'email' => "Too many password reset attempts. Try again in {$seconds} seconds.",
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 600);
+
         $status = Password::reset(
             [
                 'email' => $validated['email'],
@@ -59,9 +73,21 @@ final class ResetPassword extends Component
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                // Sign out every existing session for this account so a
+                // reset also evicts anyone using the old password.
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table', 'sessions'))
+                        ->where('user_id', $user->getKey())
+                        ->delete();
+                }
+
                 event(new PasswordReset($user));
             },
         );
+
+        if ($status === Password::PASSWORD_RESET) {
+            RateLimiter::clear($throttleKey);
+        }
 
         if ($status !== Password::PASSWORD_RESET) {
             throw ValidationException::withMessages([

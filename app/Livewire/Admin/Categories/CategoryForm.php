@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Categories;
 
 use App\Domain\Catalog\Models\Category;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -20,6 +21,7 @@ use Livewire\WithFileUploads;
 #[Title('Category')]
 final class CategoryForm extends Component
 {
+    use AuthorizesAdmin;
     use WithFileUploads;
 
     public ?Category $category = null;
@@ -80,7 +82,13 @@ final class CategoryForm extends Component
             'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'is_active' => ['boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:100000'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => [
+                'nullable',
+                'image',
+                'mimetypes:image/jpeg,image/png,image/webp,image/gif',
+                'dimensions:max_width=4000,max_height=4000',
+                'max:4096',
+            ],
             'remove_image' => ['boolean'],
         ]);
 

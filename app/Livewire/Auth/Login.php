@@ -80,13 +80,13 @@ final class Login extends Component
 
         RateLimiter::clear($throttleKey);
 
+        session()->regenerate();
+
         $signedInUser = Auth::user();
 
         if ($signedInUser instanceof User) {
             app(CartService::class)->mergeGuestCartInto($signedInUser);
         }
-
-        session()->regenerate();
 
         $user = Auth::user();
 

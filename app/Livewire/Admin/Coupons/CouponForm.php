@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Coupons;
 
 use App\Domain\Promotions\Enums\CouponType;
 use App\Domain\Promotions\Models\Coupon;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Brick\Money\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,8 @@ use Livewire\Component;
 #[Title('Coupon')]
 final class CouponForm extends Component
 {
+    use AuthorizesAdmin;
+
     public ?Coupon $coupon = null;
 
     public string $code = '';
@@ -73,7 +76,7 @@ final class CouponForm extends Component
                 Rule::unique('coupons', 'code')->ignore($this->coupon?->getKey()),
             ],
             'type' => ['required', Rule::enum(CouponType::class)],
-            'currency' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
+            'currency' => ['required', 'string', Rule::in(['EGP', 'USD', 'SAR'])],
             'min_subtotal' => ['nullable', 'numeric', 'min:0'],
             'max_uses' => ['nullable', 'integer', 'min:1'],
             'per_user_limit' => ['nullable', 'integer', 'min:1'],

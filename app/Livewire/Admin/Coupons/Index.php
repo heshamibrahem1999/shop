@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Coupons;
 
 use App\Domain\Promotions\Models\Coupon;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -15,6 +16,7 @@ use Livewire\WithPagination;
 #[Title('Admin coupons')]
 final class Index extends Component
 {
+    use AuthorizesAdmin;
     use WithPagination;
 
     #[Url]

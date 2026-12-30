@@ -15,9 +15,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -94,6 +96,18 @@ final class Register extends Component
 
     public function register(): RedirectResponse
     {
+        $throttleKey = 'register|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'email' => "Too many accounts created from this connection. Try again in {$seconds} seconds.",
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 3600);
+
         $this->email = Str::lower(trim($this->email));
 
         $rules = [
@@ -149,8 +163,8 @@ final class Register extends Component
         event(new Registered($user));
 
         Auth::guard('web')->login($user);
-        app(CartService::class)->mergeGuestCartInto($user);
         session()->regenerate();
+        app(CartService::class)->mergeGuestCartInto($user);
 
         if ($vendor !== null) {
             session()->flash('status', 'Welcome to Shop. Verify your email to open your seller workspace — your store is pending review.');

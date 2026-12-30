@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Orders;
 use App\Application\Ordering\UpdateOrderStatusAction;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\Order;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Title('Admin order details')]
 final class Show extends Component
 {
+    use AuthorizesAdmin;
+
     public Order $order;
 
     public function mount(Order $order): void

@@ -12,6 +12,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -41,6 +43,17 @@ final class Index extends Component
             'invite_email' => ['required', 'email', 'max:254'],
             'invite_role' => ['required', 'string'],
         ]);
+
+        // Invitations send email; cap them per store and actor.
+        $throttleKey = 'team-invite|'.$this->vendor->getKey().'|'.$this->actor()->getKey();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 20)) {
+            throw ValidationException::withMessages([
+                'invite_email' => 'Too many invitations sent. Try again later.',
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 3600);
 
         $message = app(VendorTeamService::class)->invite(
             $this->vendor,

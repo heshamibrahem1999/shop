@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Reviews;
 
 use App\Domain\Reviews\Models\ProductReview;
+use App\Livewire\Admin\Concerns\AuthorizesAdmin;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -14,6 +15,7 @@ use Livewire\WithPagination;
 #[Title('Admin reviews')]
 final class Index extends Component
 {
+    use AuthorizesAdmin;
     use WithPagination;
 
     #[Url]

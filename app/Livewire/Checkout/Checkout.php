@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -89,6 +90,17 @@ final class Checkout extends Component
     public function applyCoupon(): void
     {
         $this->resetValidation('coupon_code');
+
+        // Slow down guessing coupon codes.
+        $throttleKey = 'coupon-apply|'.$this->user()->getKey();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            throw ValidationException::withMessages([
+                'coupon_code' => 'Too many coupon attempts. Wait a minute and try again.',
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
 
         try {
             $coupon = app(CouponService::class)->findUsable($this->coupon_code, $this->user());

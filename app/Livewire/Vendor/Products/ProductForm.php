@@ -136,13 +136,21 @@ final class ProductForm extends Component
             'description' => ['nullable', 'string', 'max:5000'],
             'price' => ['required', 'numeric', 'min:0'],
             'compare_at_price' => ['nullable', 'numeric', 'gt:price'],
-            'currency' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
-            'stock_quantity' => ['required', 'integer', 'min:0'],
+            'currency' => ['required', 'string', Rule::in(['EGP', 'USD', 'SAR'])],
+            'stock_quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
             'status' => ['required', Rule::enum(ProductStatus::class)],
             'deal_price' => ['nullable', 'numeric', 'gt:0', 'lt:price', 'required_with:deal_starts_at,deal_ends_at'],
             'deal_starts_at' => ['nullable', 'date', 'required_with:deal_price'],
             'deal_ends_at' => ['nullable', 'date', 'required_with:deal_price', 'after:deal_starts_at'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => [
+                'nullable',
+                'image',
+                // Raster formats only: SVG can carry scripts and is
+                // never needed for a product photo.
+                'mimetypes:image/jpeg,image/png,image/webp,image/gif',
+                'dimensions:max_width=4000,max_height=4000',
+                'max:4096',
+            ],
         ];
     }
 
@@ -193,8 +201,10 @@ final class ProductForm extends Component
 
         if ($this->image !== null) {
             $product->clearMediaCollection('images');
+            // Stored under a generated name, never the client's
+            // original filename.
             $product->addMedia($this->image->getRealPath())
-                ->usingFileName($this->image->getClientOriginalName())
+                ->usingFileName(Str::uuid().'.'.$this->image->guessExtension())
                 ->toMediaCollection('images');
         }
 

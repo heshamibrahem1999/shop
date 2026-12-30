@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -32,6 +33,16 @@ final class VerifyEmail extends Component
         $user = Auth::user();
 
         if ($user instanceof User && ! $user->hasVerifiedEmail()) {
+            $throttleKey = 'verification-resend|'.$user->getKey();
+
+            if (RateLimiter::tooManyAttempts($throttleKey, 6)) {
+                $seconds = RateLimiter::availableIn($throttleKey);
+                $this->status = "Please wait {$seconds} seconds before requesting another verification link.";
+
+                return;
+            }
+
+            RateLimiter::hit($throttleKey, 60);
             $user->sendEmailVerificationNotification();
             $this->status = 'A new verification link has been sent to your email address.';
         }
