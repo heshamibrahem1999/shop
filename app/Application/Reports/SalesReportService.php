@@ -6,6 +6,7 @@ use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\Order;
 use App\Domain\Ordering\Models\OrderItem;
 use App\Domain\Sellers\Models\Vendor;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final class SalesReportService
      *     delivered_rate: float,
      *     cancellation_rate: float,
      *     repeat_buyer_rate: float,
-     *     top_products: Collection<int, object>
+     *     top_products: Collection<int, OrderItem>
      * }
      */
     public function report(Vendor $vendor, string $period = 'day'): array
@@ -57,6 +58,10 @@ final class SalesReportService
         $buckets = $this->emptyBuckets($period, $startsAt, $bucketCount);
 
         foreach ($orders as $order) {
+            if ($order->created_at === null) {
+                continue;
+            }
+
             $key = $this->bucketKey($period, $order->created_at);
 
             if (! isset($buckets[$key])) {
@@ -109,7 +114,7 @@ final class SalesReportService
     /**
      * Best sellers in the window by units, with collected revenue.
      *
-     * @return Collection<int, object>
+     * @return Collection<int, OrderItem>
      */
     public function topProducts(Vendor $vendor, string $currency, Carbon $startsAt, int $limit = 5): Collection
     {
@@ -176,7 +181,7 @@ final class SalesReportService
         return $buckets;
     }
 
-    private function bucketKey(string $period, Carbon $date): string
+    private function bucketKey(string $period, CarbonInterface $date): string
     {
         return match ($period) {
             'week' => $date->copy()->startOfWeek()->toDateString(),

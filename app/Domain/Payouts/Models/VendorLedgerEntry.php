@@ -37,21 +37,25 @@ class VendorLedgerEntry extends Model
         static::deleting(fn () => throw new LogicException('Vendor ledger entries are immutable.'));
     }
 
+    /** @return BelongsTo<Vendor, $this> */
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /** @return BelongsTo<OrderReturn, $this> */
     public function orderReturn(): BelongsTo
     {
         return $this->belongsTo(OrderReturn::class);
     }
 
+    /** @return BelongsTo<PayoutRequest, $this> */
     public function payoutRequest(): BelongsTo
     {
         return $this->belongsTo(PayoutRequest::class);

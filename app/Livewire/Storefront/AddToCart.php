@@ -50,7 +50,7 @@ final class AddToCart extends Component
         return app(ProductVariantService::class)->resolve($this->product, $this->selectedOptions);
     }
 
-    public function add(): ?RedirectResponse
+    public function add(): RedirectResponse
     {
         app(CartService::class)->add($this->product, $this->quantity, $this->selectedVariant());
 

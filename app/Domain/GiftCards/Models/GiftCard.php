@@ -10,7 +10,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $expires_at
+ */
 #[Fillable([
     'code',
     'currency',
@@ -34,11 +38,13 @@ class GiftCard extends Model
         ];
     }
 
+    /** @return HasMany<GiftCardTransaction, $this> */
     public function transactions(): HasMany
     {
         return $this->hasMany(GiftCardTransaction::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');

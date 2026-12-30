@@ -15,6 +15,7 @@ class SearchLog extends Model
         return ['results_count' => 'integer'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

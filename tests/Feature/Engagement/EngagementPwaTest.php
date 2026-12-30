@@ -11,7 +11,6 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Ordering\Models\Cart;
 use App\Domain\Sellers\Enums\VendorStatus;
-use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Storefront\Models\ProductQuestion;
 use App\Livewire\Admin\Questions\Index as AdminQuestions;
 use App\Livewire\Notifications\Index as NotificationsIndex;
@@ -20,6 +19,7 @@ use App\Models\User;
 use App\Notifications\AbandonedCartNotification;
 use App\Notifications\PriceDropNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -243,7 +243,7 @@ class EngagementPwaTest extends TestCase
 
         // Direct table update so Eloquent does not re-touch
         // updated_at; a reminder sent before the last change ages too.
-        \Illuminate\Support\Facades\DB::table('carts')
+        DB::table('carts')
             ->where('id', $cart->getKey())
             ->update([
                 'updated_at' => now()->subHours($hours),

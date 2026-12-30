@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Models\HasPublicId;
 use App\Support\Money\MoneyFormatter;
 use Brick\Money\Money;
+use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,6 +23,10 @@ use Illuminate\Support\Carbon;
 /**
  * @property OrderStatus $status
  * @property PaymentMethod $payment_method
+ * @property Carbon|null $confirmed_at
+ * @property Carbon|null $shipped_at
+ * @property Carbon|null $delivered_at
+ * @property Carbon|null $cancelled_at
  */
 #[Fillable([
     'user_id',
@@ -84,26 +89,31 @@ class Order extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Vendor, $this> */
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
     }
 
+    /** @return BelongsTo<Address, $this> */
     public function address(): BelongsTo
     {
         return $this->belongsTo(Address::class);
     }
 
+    /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /** @return HasMany<OrderReturn, $this> */
     public function returns(): HasMany
     {
         return $this->hasMany(OrderReturn::class);
@@ -178,7 +188,7 @@ class Order extends Model
      * passes through, with the moment it happened when it has. A
      * cancelled order ends at the cancellation instead of delivery.
      *
-     * @return array<int, array{key: string, label: string, description: string, at: ?Carbon, state: string}>
+     * @return array<int, array{key: string, label: string, description: string, at: ?CarbonInterface, state: string}>
      */
     public function trackingSteps(): array
     {
@@ -187,14 +197,14 @@ class Order extends Model
         $steps = [
             [
                 'key' => 'placed',
-                'label' => __('Order placed'),
-                'description' => __('We have your order and the store has been notified.'),
+                'label' => (string) __('Order placed'),
+                'description' => (string) __('We have your order and the store has been notified.'),
                 'at' => $this->created_at,
             ],
             [
                 'key' => 'confirmed',
-                'label' => __('Confirmed by the store'),
-                'description' => __('The store accepted your order and is preparing it.'),
+                'label' => (string) __('Confirmed by the store'),
+                'description' => (string) __('The store accepted your order and is preparing it.'),
                 'at' => $this->confirmed_at,
             ],
         ];
@@ -202,21 +212,21 @@ class Order extends Model
         if ($cancelled) {
             $steps[] = [
                 'key' => 'cancelled',
-                'label' => __('Cancelled'),
-                'description' => __('This order was cancelled and its items returned to stock.'),
+                'label' => (string) __('Cancelled'),
+                'description' => (string) __('This order was cancelled and its items returned to stock.'),
                 'at' => $this->cancelled_at,
             ];
         } else {
             $steps[] = [
                 'key' => 'shipped',
-                'label' => __('On its way'),
-                'description' => __('Your order has left the store. Keep your phone nearby.'),
+                'label' => (string) __('On its way'),
+                'description' => (string) __('Your order has left the store. Keep your phone nearby.'),
                 'at' => $this->shipped_at,
             ];
             $steps[] = [
                 'key' => 'delivered',
-                'label' => __('Delivered'),
-                'description' => __('Enjoy your order. You can review the products or request a return from this page.'),
+                'label' => (string) __('Delivered'),
+                'description' => (string) __('Enjoy your order. You can review the products or request a return from this page.'),
                 'at' => $this->delivered_at,
             ];
         }
@@ -240,16 +250,17 @@ class Order extends Model
             OrderStatus::Pending => 0,
             OrderStatus::Confirmed => 1,
             OrderStatus::Shipped => 2,
-            OrderStatus::Delivered => 3,
-            OrderStatus::Cancelled => 0,
+            default => 3,
         };
 
         foreach ($steps as $index => $step) {
-            $steps[$index]['state'] = match (true) {
-                $index < $reached => 'done',
-                $index === $reached => $this->status->isFinal() ? 'done' : 'current',
-                default => 'upcoming',
-            };
+            if ($index < $reached || $this->status->isFinal()) {
+                $steps[$index]['state'] = 'done';
+            } elseif ($index === $reached) {
+                $steps[$index]['state'] = 'current';
+            } else {
+                $steps[$index]['state'] = 'upcoming';
+            }
         }
 
         return $steps;

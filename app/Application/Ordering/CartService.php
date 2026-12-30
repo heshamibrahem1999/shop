@@ -74,7 +74,7 @@ final class CartService
         $quantity = max(1, $quantity);
         $current = $this->quantityOf($product, $variant);
         $desired = $current + $quantity;
-        $stock = $variant?->stock_quantity ?? $product->stock_quantity;
+        $stock = $variant !== null ? $variant->stock_quantity : $product->stock_quantity;
 
         if ($desired > $stock) {
             throw ValidationException::withMessages([
@@ -97,7 +97,7 @@ final class CartService
 
         $this->assertPurchasable($product);
         $variant = $this->assertVariant($product, $variant, allowInactive: true);
-        $stock = $variant?->stock_quantity ?? $product->stock_quantity;
+        $stock = $variant !== null ? $variant->stock_quantity : $product->stock_quantity;
 
         if ($quantity > $stock) {
             throw ValidationException::withMessages([
@@ -188,7 +188,7 @@ final class CartService
                 continue;
             }
 
-            $stock = $variant?->stock_quantity ?? $product->stock_quantity;
+            $stock = $variant !== null ? $variant->stock_quantity : $product->stock_quantity;
             $existing = (int) $cart->items()
                 ->where('product_id', $product->getKey())
                 ->where('product_variant_id', $variant?->getKey())

@@ -19,7 +19,7 @@ class SetLocale
         $supported = config('app.supported_locales', ['en', 'ar']);
 
         $locale = $request->session()->get('locale')
-            ?? $request->user()?->locale
+            ?? ($request->user() !== null ? $request->user()->locale : null)
             ?? config('app.locale', 'en');
 
         if (! in_array($locale, $supported, true)) {

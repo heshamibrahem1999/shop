@@ -42,6 +42,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property ProductStatus $status
  * @property Vendor $vendor
  * @property Category $category
+ * @property Carbon|null $deal_starts_at
+ * @property Carbon|null $deal_ends_at
+ * @property ProductStatus $status
  */
 #[Fillable([
     'vendor_id',
@@ -96,6 +99,7 @@ class Product extends Model implements HasMedia
         return $this->belongsTo(Category::class);
     }
 
+    /** @return HasMany<ProductReview, $this> */
     public function reviews(): HasMany
     {
         return $this->hasMany(ProductReview::class);
@@ -106,16 +110,19 @@ class Product extends Model implements HasMedia
         return $this->reviews()->visible();
     }
 
+    /** @return HasMany<ProductQuestion, $this> */
     public function questions(): HasMany
     {
         return $this->hasMany(ProductQuestion::class);
     }
 
+    /** @return HasMany<WishlistItem, $this> */
     public function wishlistItems(): HasMany
     {
         return $this->hasMany(WishlistItem::class);
     }
 
+    /** @return HasMany<ProductOptionGroup, $this> */
     public function optionGroups(): HasMany
     {
         return $this->hasMany(ProductOptionGroup::class)
@@ -123,11 +130,13 @@ class Product extends Model implements HasMedia
             ->orderBy('id');
     }
 
+    /** @return HasMany<ProductVariant, $this> */
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class);
     }
 
+    /** @return HasMany<ProductVariant, $this> */
     public function activeVariants(): HasMany
     {
         return $this->variants()->where('is_active', true);
@@ -339,7 +348,7 @@ class Product extends Model implements HasMedia
     public function effectiveLowStockThreshold(): int
     {
         return $this->low_stock_threshold
-            ?? $this->vendor?->low_stock_threshold
+            ?? $this->vendor->low_stock_threshold
             ?? 5;
     }
 

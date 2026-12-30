@@ -14,6 +14,7 @@ class ProductOptionValue extends Model
         return ['sort_order' => 'integer'];
     }
 
+    /** @return BelongsTo<ProductOptionGroup, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(ProductOptionGroup::class, 'product_option_group_id');

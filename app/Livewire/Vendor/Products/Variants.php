@@ -158,18 +158,19 @@ final class Variants extends Component
             'variant_edits.'.$variantId.'.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
         ]);
 
+        $price = $edit['price'] ?? null;
         $stockBefore = $variant->stock_quantity;
         $stockAfter = (int) $edit['stock'];
 
         $variant->forceFill([
             'sku' => trim((string) ($edit['sku'] ?? '')) ?: null,
-            'price_minor' => ($edit['price'] ?? '') === '' || $edit['price'] === null
+            'price_minor' => $price === null || $price === ''
                 ? null
-                : Money::of((string) $edit['price'], $this->product->currency)->getMinorAmount()->toInt(),
+                : Money::of($price, $this->product->currency)->getMinorAmount()->toInt(),
             'price_delta_minor' => Money::of((string) ($edit['delta'] ?: '0'), $this->product->currency)
                 ->getMinorAmount()->toInt(),
             'stock_quantity' => $stockAfter,
-            'is_active' => (bool) ($edit['is_active'] ?? true),
+            'is_active' => (bool) $edit['is_active'],
         ])->save();
 
         $inventory = app(InventoryService::class);

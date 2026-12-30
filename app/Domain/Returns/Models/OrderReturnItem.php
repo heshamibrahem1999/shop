@@ -32,21 +32,25 @@ class OrderReturnItem extends Model
         ];
     }
 
+    /** @return BelongsTo<OrderReturn, $this> */
     public function orderReturn(): BelongsTo
     {
         return $this->belongsTo(OrderReturn::class);
     }
 
+    /** @return BelongsTo<OrderItem, $this> */
     public function orderItem(): BelongsTo
     {
         return $this->belongsTo(OrderItem::class);
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return BelongsTo<ProductVariant, $this> */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');

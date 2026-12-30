@@ -20,7 +20,7 @@ class SetApiLocale
 
         $locale = in_array($header, $supported, true)
             ? $header
-            : ($request->user()?->locale ?? config('app.locale', 'en'));
+            : ($request->user() !== null ? $request->user()->locale : config('app.locale', 'en'));
 
         App::setLocale(in_array($locale, $supported, true) ? $locale : 'en');
 

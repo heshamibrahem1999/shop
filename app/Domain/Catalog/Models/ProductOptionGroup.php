@@ -15,11 +15,13 @@ class ProductOptionGroup extends Model
         return ['sort_order' => 'integer'];
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return HasMany<ProductOptionValue, $this> */
     public function values(): HasMany
     {
         return $this->hasMany(ProductOptionValue::class)

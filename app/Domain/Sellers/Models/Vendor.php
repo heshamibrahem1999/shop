@@ -21,10 +21,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
 
 /**
  * @property VendorStatus $status
  * @property string|null $default_currency
+ * @property Carbon|null $vacation_until
  */
 #[Fillable([
     'name',
@@ -79,36 +82,43 @@ class Vendor extends Model
             || $this->vacation_until->gte(today());
     }
 
+    /** @return HasMany<Product, $this> */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
+    /** @return HasMany<OrderReturn, $this> */
     public function orderReturns(): HasMany
     {
         return $this->hasMany(OrderReturn::class);
     }
 
+    /** @return HasMany<VendorLedgerEntry, $this> */
     public function ledgerEntries(): HasMany
     {
         return $this->hasMany(VendorLedgerEntry::class);
     }
 
+    /** @return HasMany<PayoutRequest, $this> */
     public function payoutRequests(): HasMany
     {
         return $this->hasMany(PayoutRequest::class);
     }
 
+    /** @return HasMany<ShippingZone, $this> */
     public function shippingZones(): HasMany
     {
         return $this->hasMany(ShippingZone::class);
     }
 
+    /** @return HasManyThrough<ProductReview, Product, $this> */
     public function reviews(): HasManyThrough
     {
         return $this->hasManyThrough(
@@ -121,16 +131,19 @@ class Vendor extends Model
         );
     }
 
+    /** @return BelongsTo<User, $this> */
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
+    /** @return HasMany<VendorMembership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(VendorMembership::class);
     }
 
+    /** @return BelongsToMany<User, $this, Pivot, 'membership'> */
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'vendor_memberships')
@@ -139,6 +152,7 @@ class Vendor extends Model
             ->withTimestamps();
     }
 
+    /** @return BelongsToMany<User, $this, Pivot, 'membership'> */
     public function activeMembers(): BelongsToMany
     {
         return $this->members()

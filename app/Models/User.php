@@ -22,8 +22,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -31,6 +33,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property AccountType $account_type
  * @property bool $is_admin
  * @property string $locale
+ * @property AccountType $account_type
+ * @property Carbon|null $email_verified_at
  */
 #[Fillable(['name', 'email', 'password', 'account_type', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
@@ -78,11 +82,13 @@ class User extends Authenticatable implements MustVerifyEmail
             ->exists();
     }
 
+    /** @return HasMany<VendorMembership, $this> */
     public function vendorMemberships(): HasMany
     {
         return $this->hasMany(VendorMembership::class);
     }
 
+    /** @return BelongsToMany<Vendor, $this, Pivot, 'membership'> */
     public function vendors(): BelongsToMany
     {
         return $this->belongsToMany(Vendor::class, 'vendor_memberships')
@@ -91,41 +97,49 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withTimestamps();
     }
 
+    /** @return HasOne<Cart, $this> */
     public function cart(): HasOne
     {
         return $this->hasOne(Cart::class);
     }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
+    /** @return HasMany<ProductReview, $this> */
     public function reviews(): HasMany
     {
         return $this->hasMany(ProductReview::class);
     }
 
+    /** @return HasMany<CouponUsage, $this> */
     public function couponUsages(): HasMany
     {
         return $this->hasMany(CouponUsage::class);
     }
 
+    /** @return HasMany<Address, $this> */
     public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);
     }
 
+    /** @return HasMany<WishlistItem, $this> */
     public function wishlistItems(): HasMany
     {
         return $this->hasMany(WishlistItem::class);
     }
 
+    /** @return HasMany<LoyaltyPointEntry, $this> */
     public function loyaltyPointEntries(): HasMany
     {
         return $this->hasMany(LoyaltyPointEntry::class);
     }
 
+    /** @return HasMany<OrderReturn, $this> */
     public function orderReturns(): HasMany
     {
         return $this->hasMany(OrderReturn::class);

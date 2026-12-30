@@ -67,7 +67,7 @@ final class Index extends Component
 
         app(AdminAuditLogger::class)->log('product.archived', $product, [
             'from_status' => $fromStatus,
-            'vendor' => $product->vendor?->name,
+            'vendor' => $product->vendor->name,
         ]);
 
         session()->flash('status', "{$product->name} has been archived and is no longer on sale.");
@@ -87,7 +87,7 @@ final class Index extends Component
             ]);
         }
 
-        $restored = $product->vendor?->status === VendorStatus::Active
+        $restored = $product->vendor->status === VendorStatus::Active
             ? ProductStatus::Active
             : ProductStatus::Draft;
 
@@ -95,7 +95,7 @@ final class Index extends Component
 
         app(AdminAuditLogger::class)->log('product.restored', $product, [
             'to_status' => $restored->value,
-            'vendor' => $product->vendor?->name,
+            'vendor' => $product->vendor->name,
         ]);
 
         session()->flash('status', "{$product->name} has been restored as {$restored->label()}.");

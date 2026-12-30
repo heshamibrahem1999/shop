@@ -8,10 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * A pending invitation for someone who does not have an account yet.
  * It is applied when they register with the invited email address.
+ *
+ * @property Carbon $expires_at
+ * @property Carbon|null $accepted_at
  */
 #[Fillable([
     'vendor_id',
@@ -34,11 +38,13 @@ class VendorTeamInvitation extends Model
         ];
     }
 
+    /** @return BelongsTo<Vendor, $this> */
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function invitedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'invited_by_user_id');

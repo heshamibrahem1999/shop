@@ -52,7 +52,7 @@ final readonly class CartLine
 
     public function stockQuantity(): int
     {
-        return $this->variant?->stock_quantity ?? $this->product->stock_quantity;
+        return $this->variant !== null ? $this->variant->stock_quantity : $this->product->stock_quantity;
     }
 
     public function lineTotalMinor(): int
@@ -73,8 +73,8 @@ final readonly class CartLine
     public function isAvailable(): bool
     {
         return $this->product->status === ProductStatus::Active
-            && $this->product->vendor?->status === VendorStatus::Active
-            && (bool) $this->product->category?->is_active
+            && $this->product->vendor->status === VendorStatus::Active
+            && (bool) $this->product->category->is_active
             && ($this->variant === null || $this->variant->is_active);
     }
 

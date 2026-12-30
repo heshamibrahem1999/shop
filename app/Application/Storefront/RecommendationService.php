@@ -92,6 +92,7 @@ final class RecommendationService
         ]));
     }
 
+    /** @return Builder<Product> */
     private function baseQuery(): Builder
     {
         return Product::query()

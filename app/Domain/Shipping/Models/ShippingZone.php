@@ -45,6 +45,7 @@ class ShippingZone extends Model
         ];
     }
 
+    /** @return BelongsTo<Vendor, $this> */
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);

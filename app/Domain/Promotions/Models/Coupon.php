@@ -10,10 +10,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property CouponType $type
  * @property bool $is_active
+ * @property CouponType $type
+ * @property Carbon|null $expires_at
  */
 #[Fillable([
     'code',
@@ -51,6 +54,7 @@ class Coupon extends Model
         ];
     }
 
+    /** @return HasMany<CouponUsage, $this> */
     public function usages(): HasMany
     {
         return $this->hasMany(CouponUsage::class);

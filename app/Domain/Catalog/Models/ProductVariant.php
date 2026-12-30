@@ -35,11 +35,13 @@ class ProductVariant extends Model
         ];
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return BelongsToMany<ProductOptionValue, $this> */
     public function optionValues(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -108,10 +110,10 @@ class ProductVariant extends Model
 
         return $values
             ->sortBy(fn (ProductOptionValue $value): array => [
-                $value->group?->sort_order ?? 0,
+                $value->group !== null ? $value->group->sort_order : 0,
                 $value->group?->getKey() ?? 0,
             ])
-            ->map(fn (ProductOptionValue $value): string => ($value->group?->name ?? '').': '.$value->value)
+            ->map(fn (ProductOptionValue $value): string => ($value->group !== null ? $value->group->name : '').': '.$value->value)
             ->implode(' · ');
     }
 

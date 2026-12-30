@@ -69,8 +69,8 @@ final class MarketplaceStatsService
 
             $storeKey = $order->vendor_id.'|'.$order->currency;
             $stores[$storeKey] ??= [
-                'name' => $order->vendor?->name ?? '—',
-                'slug' => $order->vendor?->slug ?? '',
+                'name' => $order->vendor->name,
+                'slug' => $order->vendor->slug,
                 'orders' => 0,
                 'revenue_minor' => 0,
                 'currency' => $order->currency,
