@@ -32,31 +32,31 @@
             <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="font-medium transition hover:text-slate-900">{{ $product->category->name }}</a>
         </p>
 
-        <section class="mt-6 grid gap-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2 md:p-8" aria-labelledby="product-title">
+        <section class="mt-6 grid gap-8 card p-6 md:grid-cols-2 md:p-8" aria-labelledby="product-title">
             <div>
                 @if ($product->imageUrl())
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="aspect-square w-full rounded-2xl object-cover">
+                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" fetchpriority="high" decoding="async" class="aspect-square w-full rounded-3xl bg-slate-50 object-contain p-8">
                 @else
                     <span class="flex aspect-square w-full items-center justify-center rounded-2xl bg-slate-100 text-sm font-semibold text-slate-400">No image</span>
                 @endif
             </div>
 
             <div>
-                <p class="text-sm font-semibold text-orange-600">{{ $product->category->name }}</p>
-                <h1 id="product-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $product->name }}</h1>
+                <p class="eyebrow">{{ $product->category->name }}</p>
+                <h1 id="product-title" class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ $product->name }}</h1>
                 <p class="mt-2 text-sm text-slate-500">
                     Sold by
-                    <a href="{{ route('products.index', ['vendor' => $product->vendor->slug]) }}" class="font-semibold text-slate-800 transition hover:text-orange-600">{{ $product->vendor->name }}</a>
+                    <a href="{{ route('products.index', ['vendor' => $product->vendor->slug]) }}" class="font-semibold text-slate-800 transition hover:text-brand-700">{{ $product->vendor->name }}</a>
                     @if ($product->sku)
                         · SKU {{ $product->sku }}
                     @endif
                 </p>
 
                 <p class="mt-6 flex items-baseline gap-3">
-                    <span class="text-3xl font-bold text-slate-950">{{ $product->formattedEffectivePrice() }}</span>
+                    <span class="text-4xl font-extrabold tracking-tight text-brand-800">{{ $product->formattedEffectivePrice() }}</span>
                     @if ($product->formattedWasPrice())
                         <del class="text-lg text-slate-400">{{ $product->formattedWasPrice() }}</del>
-                        <span class="rounded-full bg-red-50 px-2.5 py-1 text-sm font-semibold text-red-700">-{{ $product->discountPercentage() }}%</span>
+                        <span class="badge badge-deal">-{{ $product->discountPercentage() }}%</span>
                     @endif
                 </p>
 
@@ -82,6 +82,12 @@
                 @endif
 
                 <livewire:storefront.add-to-cart :product="$product" :key="'add-to-cart-'.$product->public_id" />
+
+                <ul class="mt-8 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
+                    <li class="rounded-2xl bg-brand-50 px-4 py-3"><strong class="block text-brand-900">Cash on delivery</strong>Pay when it arrives.</li>
+                    <li class="rounded-2xl bg-brand-50 px-4 py-3"><strong class="block text-brand-900">Verified store</strong>Sold by {{ $product->vendor->name }}.</li>
+                    <li class="rounded-2xl bg-brand-50 px-4 py-3"><strong class="block text-brand-900">Easy re-order</strong>Find it again in your orders.</li>
+                </ul>
             </div>
         </section>
 

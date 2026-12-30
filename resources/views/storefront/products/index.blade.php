@@ -28,6 +28,23 @@
     <div class="shop-container">
         <section class="shop-section" aria-labelledby="products-title">
             <x-storefront.section-heading title="Products" id="products-title" />
+            <p class="-mt-2 mb-5 text-sm text-slate-600">
+                {{ $products->total() }} {{ Str::plural('product', $products->total()) }}
+                @if ($dealsOnly) on offer @endif
+                @if ($search !== '') matching “{{ $search }}” @endif
+                — pay cash on delivery.
+            </p>
+
+            <nav class="mb-6 flex flex-wrap gap-2" aria-label="Filter by category">
+                <a href="{{ route('products.index', array_filter(['q' => $search, 'deals' => $dealsOnly ? 1 : null])) }}"
+                    @class(['chip', 'chip-active' => $categorySlug === ''])>All categories</a>
+                @foreach ($categories as $chipCategory)
+                    <a href="{{ route('products.index', array_filter(['q' => $search, 'category' => $chipCategory->slug, 'deals' => $dealsOnly ? 1 : null])) }}"
+                        @class(['chip', 'chip-active' => $categorySlug === $chipCategory->slug])>{{ $chipCategory->name }}</a>
+                @endforeach
+                <a href="{{ route('products.index', array_filter(['q' => $search, 'category' => $categorySlug, 'deals' => 1])) }}"
+                    @class(['chip', 'chip-active' => $dealsOnly])>⚡ Deals only</a>
+            </nav>
 
             <form method="GET" action="{{ route('products.index') }}" class="mb-6 flex flex-col gap-3 sm:flex-row">
                 <input
@@ -35,9 +52,9 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="Search products…"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 sm:max-w-sm"
+                    class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:max-w-sm"
                 >
-                <select name="category" class="rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                <select name="category" class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                     <option value="">All categories</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->slug }}" @selected($categorySlug === $category->slug)>{{ $category->name }}</option>
@@ -46,20 +63,22 @@
                 @if ($dealsOnly)
                     <input type="hidden" name="deals" value="1">
                 @endif
-                <button type="submit" class="rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">
+                <button type="submit" class="rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800">
                     Search
                 </button>
                 @if ($search !== '' || $categorySlug !== '' || $dealsOnly)
-                    <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                    <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                         Clear
                     </a>
                 @endif
             </form>
 
             @if ($products->isEmpty())
-                <p class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                    No products match your search yet.
-                </p>
+                <div class="empty-state">
+                    <p class="text-lg font-bold text-slate-950">No products match your search yet.</p>
+                    <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Try a shorter search, another category, or browse the flash deals.</p>
+                    <a href="{{ route('products.index', ['deals' => 1]) }}" class="btn btn-primary mt-6">See flash deals</a>
+                </div>
             @else
                 <div class="shop-product-grid shop-product-grid--four">
                     @foreach ($products as $product)

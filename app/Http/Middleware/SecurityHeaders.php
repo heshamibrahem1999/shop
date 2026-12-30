@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The content security policy allows inline scripts/styles and eval
  * because Livewire and Alpine evaluate component expressions in the
- * browser; everything else is locked to this origin (plus the Google
- * Fonts stylesheet/font hosts used by the storefront layout). The
+ * browser; everything else is locked to this origin (fonts are
+ * self-hosted through Vite). The
  * policy still blocks framing, plugins, foreign form posts, and
  * loading scripts or styles from other origins.
  */
@@ -32,8 +32,8 @@ final class SecurityHeaders
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' data: https://fonts.gstatic.com",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
             "img-src 'self' data: blob:",
             "connect-src 'self'",
             "object-src 'none'",

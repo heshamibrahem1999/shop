@@ -5,8 +5,8 @@
 
     <div class="mt-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
         <div>
-            <p class="text-sm font-semibold text-orange-600">Seller workspace</p>
-            <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $vendor->name }}</h1>
+            <p class="eyebrow">Seller workspace</p>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{{ $vendor->name }}</h1>
             <p class="mt-2 text-sm text-slate-500">shop/{{ $vendor->slug }}</p>
         </div>
 
@@ -40,27 +40,27 @@
     @endif
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Store status</p>
-            <p class="mt-3 text-xl font-semibold text-slate-950">{{ str($vendor->status->value)->headline() }}</p>
+        <section class="stat-card">
+            <p class="stat-card__label">Store status</p>
+            <p class="stat-card__value">{{ str($vendor->status->value)->headline() }}</p>
             <p class="mt-1 text-xs text-slate-500">Current marketplace review state</p>
         </section>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Active team members</p>
-            <p class="mt-3 text-xl font-semibold text-slate-950">{{ $vendor->active_members_count }}</p>
+        <section class="stat-card">
+            <p class="stat-card__label">Active team members</p>
+            <p class="stat-card__value">{{ $vendor->active_members_count }}</p>
             <p class="mt-1 text-xs text-slate-500">Users with an active store membership</p>
         </section>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Default currency</p>
-            <p class="mt-3 text-xl font-semibold text-slate-950">{{ $vendor->default_currency ?: 'Not set' }}</p>
+        <section class="stat-card">
+            <p class="stat-card__label">Default currency</p>
+            <p class="stat-card__value">{{ $vendor->default_currency ?: 'Not set' }}</p>
             <p class="mt-1 text-xs text-slate-500">Store-level currency preference</p>
         </section>
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section class="card p-6">
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold text-slate-950">Store team</h2>
@@ -74,7 +74,7 @@
             <ul class="mt-5 divide-y divide-slate-100">
                 @forelse ($vendor->memberships as $membership)
                     <li wire:key="membership-{{ $membership->id }}" class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-50 text-sm font-bold text-orange-700">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-800">
                             {{ mb_strtoupper(mb_substr($membership->user->name, 0, 1)) }}
                         </div>
                         <div class="min-w-0">
@@ -88,7 +88,7 @@
             </ul>
         </section>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section class="card p-6">
             <h2 class="text-lg font-semibold text-slate-950">Store information</h2>
             <dl class="mt-5 space-y-4 text-sm">
                 <div>
@@ -111,34 +111,34 @@
         </section>
     </div>
 
-    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section class="mt-8 card p-6">
         <h2 class="text-lg font-semibold text-slate-950">Marketplace tools</h2>
         <p class="mt-1 text-sm text-slate-500">Tools for running your store on Shop.</p>
 
         <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <a href="{{ route('vendor.products.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+            <a href="{{ route('vendor.products.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
                 <p class="font-semibold text-slate-800">Products</p>
                 <p class="mt-1 text-xs leading-5 text-slate-500">Add and manage the products in your catalog.</p>
-                <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->products_count }} {{ Str::plural('product', $vendor->products_count) }}</span>
+                <span class="mt-3 inline-flex rounded-full bg-brand-700 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->products_count }} {{ Str::plural('product', $vendor->products_count) }}</span>
             </a>
-            <a href="{{ route('vendor.orders.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+            <a href="{{ route('vendor.orders.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
                 <p class="font-semibold text-slate-800">Orders</p>
                 <p class="mt-1 text-xs leading-5 text-slate-500">Confirm, ship and deliver buyer orders.</p>
-                <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->orders_count }} {{ Str::plural('order', $vendor->orders_count) }}</span>
+                <span class="mt-3 inline-flex rounded-full bg-brand-700 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->orders_count }} {{ Str::plural('order', $vendor->orders_count) }}</span>
             </a>
-            <a href="{{ route('vendor.reviews.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+            <a href="{{ route('vendor.reviews.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
                 <p class="font-semibold text-slate-800">Reviews</p>
                 <p class="mt-1 text-xs leading-5 text-slate-500">What buyers said after receiving your products.</p>
             </a>
-            <a href="{{ route('vendor.team.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+            <a href="{{ route('vendor.team.index', ['vendor' => $vendor->public_id]) }}" class="rounded-2xl border border-brand-200 bg-brand-50 p-4 transition hover:border-brand-300">
                 <p class="font-semibold text-slate-800">Team settings</p>
                 <p class="mt-1 text-xs leading-5 text-slate-500">Invite teammates and manage their roles and access.</p>
-                <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->active_members_count }} active</span>
+                <span class="mt-3 inline-flex rounded-full bg-brand-700 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->active_members_count }} active</span>
             </a>
             @foreach ([
                 ['Inventory', 'Stock quantities are set on each product.'],
             ] as $tool)
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p class="font-semibold text-slate-800">{{ $tool[0] }}</p>
                     <p class="mt-1 text-xs leading-5 text-slate-500">{{ $tool[1] }}</p>
                     <span class="mt-3 inline-flex rounded-full bg-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600">Coming soon</span>

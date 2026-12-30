@@ -1,48 +1,48 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <a href="{{ route('vendor.dashboard', ['vendor' => $vendor->public_id]) }}" class="text-sm font-medium text-slate-500 transition hover:text-slate-900">← {{ $vendor->name }} dashboard</a>
 
-    <h1 class="mt-6 text-3xl font-bold tracking-tight text-slate-950">Store team</h1>
+    <h1 class="mt-6 text-3xl font-extrabold tracking-tight text-slate-950">Store team</h1>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
         Owners and admins run the store. Catalog managers handle products, inventory managers handle stock,
         and fulfillment staff handle orders. Suspended members keep their role but cannot open the workspace.
     </p>
 
     @error('team')
-        <div role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+        <div role="alert" class="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
 
     @if ($canManage)
-        <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section class="mt-8 card p-6">
             <h2 class="text-lg font-semibold text-slate-950">Invite a team member</h2>
             <p class="mt-1 text-sm text-slate-500">Existing accounts join immediately. New emails get a registration link and join when they sign up with that address.</p>
             <form wire:submit="invite" class="mt-5 flex flex-col gap-3 sm:flex-row">
                 <div class="flex-1">
                     <label for="invite_email" class="sr-only">Email address</label>
                     <input id="invite_email" type="email" wire:model="invite_email" required placeholder="teammate@example.com"
-                        class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
-                    @error('invite_email') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                        class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
+                    @error('invite_email') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="invite_role" class="sr-only">Role</label>
                     <select id="invite_role" wire:model="invite_role"
-                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                        class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                         @foreach ($roleOptions as $roleValue => $roleLabel)
                             @if ($roleValue !== 'vendor_owner' || $actorIsOwner)
                                 <option value="{{ $roleValue }}">{{ $roleLabel }}</option>
                             @endif
                         @endforeach
                     </select>
-                    @error('invite_role') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                    @error('invite_role') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <button type="submit" wire:loading.attr="disabled"
-                    class="shrink-0 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-60">
+                    class="shrink-0 rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60">
                     Send invite
                 </button>
             </form>
         </section>
     @endif
 
-    <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section class="mt-8 overflow-hidden card">
         <div class="border-b border-slate-100 p-5">
             <h2 class="text-lg font-semibold text-slate-950">Members</h2>
         </div>
@@ -51,7 +51,7 @@
                 @php($memberRole = $roles[$membership->getKey()] ?? null)
                 <li wire:key="team-member-{{ $membership->getKey() }}" class="flex flex-col gap-4 p-5 lg:flex-row lg:items-center">
                     <div class="flex min-w-0 flex-1 items-center gap-3">
-                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-50 text-sm font-bold text-orange-700">
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-800">
                             {{ mb_strtoupper(mb_substr($membership->user->name, 0, 1)) }}
                         </div>
                         <div class="min-w-0">
@@ -79,7 +79,7 @@
                             <label class="sr-only" for="role-{{ $membership->getKey() }}">Role for {{ $membership->user->name }}</label>
                             <select id="role-{{ $membership->getKey() }}"
                                 wire:change="changeRole({{ $membership->getKey() }}, $event.target.value)"
-                                class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                                class="rounded-2xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
                                 @foreach ($roleOptions as $roleValue => $roleLabel)
                                     @if ($roleValue !== 'vendor_owner' || $actorIsOwner)
                                         <option value="{{ $roleValue }}" @selected($memberRole === $roleValue)>{{ $roleLabel }}</option>
@@ -88,13 +88,13 @@
                             </select>
                             @if ($membership->status->value === 'active')
                                 <button type="button" wire:click="suspend({{ $membership->getKey() }})" wire:confirm="Suspend {{ $membership->user->name }}? They will lose workspace access until reactivated."
-                                    class="rounded-xl border border-amber-300 px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-50">Suspend</button>
+                                    class="rounded-2xl border border-amber-300 px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-50">Suspend</button>
                             @elseif ($membership->status->value === 'suspended')
                                 <button type="button" wire:click="reactivate({{ $membership->getKey() }})"
-                                    class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Reactivate</button>
+                                    class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Reactivate</button>
                             @endif
                             <button type="button" wire:click="remove({{ $membership->getKey() }})" wire:confirm="Remove {{ $membership->user->name }} from the team? Their access ends immediately."
-                                class="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Remove</button>
+                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Remove</button>
                         </div>
                     @endif
                 </li>
@@ -103,7 +103,7 @@
     </section>
 
     @if ($canManage && $invitations->isNotEmpty())
-        <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section class="mt-8 overflow-hidden card">
             <div class="border-b border-slate-100 p-5">
                 <h2 class="text-lg font-semibold text-slate-950">Pending invitations</h2>
                 <p class="mt-1 text-sm text-slate-500">These people join automatically when they register with the invited email.</p>
@@ -120,9 +120,9 @@
                         </div>
                         <div class="flex gap-2">
                             <button type="button" wire:click="resendInvitation('{{ $invitation->public_id }}')"
-                                class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Resend</button>
+                                class="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Resend</button>
                             <button type="button" wire:click="cancelInvitation('{{ $invitation->public_id }}')" wire:confirm="Cancel the invitation for {{ $invitation->email }}?"
-                                class="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Cancel</button>
+                                class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Cancel</button>
                         </div>
                     </li>
                 @endforeach
@@ -134,7 +134,7 @@
         <h2 class="text-lg font-semibold text-slate-950">Leave this team</h2>
         <p class="mt-1 text-sm text-slate-500">You will lose access to the {{ $vendor->name }} workspace immediately. The last owner must make someone else an owner before leaving.</p>
         <button type="button" wire:click="leave" wire:confirm="Leave the {{ $vendor->name }} team?"
-            class="mt-4 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">
+            class="mt-4 rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">
             Leave team
         </button>
     </section>

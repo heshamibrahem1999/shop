@@ -2,14 +2,14 @@
     <a href="{{ route('vendor.dashboard', ['vendor' => $vendor->public_id]) }}" class="text-sm font-medium text-slate-500 transition hover:text-slate-900">← {{ $vendor->name }} dashboard</a>
 
     <div class="mt-6 flex flex-wrap items-baseline gap-3">
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Customer reviews</h1>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-950">Customer reviews</h1>
         @if ($reviewsCount > 0)
             <p class="text-sm font-semibold text-amber-600">★ {{ number_format($averageRating, 1) }} <span class="font-normal text-slate-500">across {{ $reviewsCount }} {{ Str::plural('review', $reviewsCount) }}</span></p>
         @endif
     </div>
     <p class="mt-2 text-sm text-slate-500">Reviews buyers left after receiving your products. Hidden reviews were removed by marketplace moderation and do not count toward your rating.</p>
 
-    <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section class="mt-8 overflow-hidden card">
         <ul class="divide-y divide-slate-100">
             @forelse ($reviews as $review)
                 <li wire:key="vendor-review-{{ $review->getKey() }}" class="p-5">

@@ -2,8 +2,8 @@
     <a href="{{ route('vendor.dashboard', ['vendor' => $vendor->public_id]) }}" class="text-sm font-medium text-slate-500 transition hover:text-slate-900">← {{ $vendor->name }}</a>
 
     <div class="mt-6">
-        <p class="text-sm font-semibold text-orange-600">Seller workspace</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">Orders</h1>
+        <p class="eyebrow">Seller workspace</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Orders</h1>
         <p class="mt-2 text-sm text-slate-600">Orders buyers placed with {{ $vendor->name }}.</p>
     </div>
 
@@ -30,7 +30,7 @@
             <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">When buyers order from your store, their orders will appear here for you to confirm and ship.</p>
         </section>
     @else
-        <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section class="mt-8 overflow-hidden card">
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[720px] text-left text-sm">
                     <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -58,7 +58,7 @@
                                 <td class="px-5 py-4 font-semibold text-slate-950">{{ $order->formattedTotal() }}</td>
                                 <td class="px-5 py-4"><x-order-status-badge :status="$order->status" /></td>
                                 <td class="px-5 py-4 text-right">
-                                    <a href="{{ route('vendor.orders.show', ['vendor' => $vendor->public_id, 'order' => $order->public_id]) }}" class="font-semibold text-orange-600 transition hover:text-orange-700">Open →</a>
+                                    <a href="{{ route('vendor.orders.show', ['vendor' => $vendor->public_id, 'order' => $order->public_id]) }}" class="font-semibold text-brand-700 transition hover:text-brand-800">Open →</a>
                                 </td>
                             </tr>
                         @endforeach

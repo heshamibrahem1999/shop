@@ -5,12 +5,12 @@
 
     <div class="mt-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
         <div>
-            <p class="text-sm font-semibold text-orange-600">Catalog</p>
-            <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">Products</h1>
+            <p class="eyebrow">Catalog</p>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Products</h1>
             <p class="mt-2 text-sm text-slate-500">Manage the products sold by {{ $vendor->name }}.</p>
         </div>
 
-        <a href="{{ route('vendor.products.create', ['vendor' => $vendor->public_id]) }}" class="inline-flex w-fit items-center justify-center rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">
+        <a href="{{ route('vendor.products.create', ['vendor' => $vendor->public_id]) }}" class="inline-flex w-fit items-center justify-center rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800">
             Add product
         </a>
     </div>
@@ -26,9 +26,9 @@
             type="search"
             wire:model.live.debounce.300ms="search"
             placeholder="Search products…"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 sm:max-w-sm"
+            class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:max-w-sm"
         >
-        <select wire:model.live="status" class="rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+        <select wire:model.live="status" class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100">
             <option value="">All statuses</option>
             <option value="draft">Draft</option>
             <option value="active">Active</option>
@@ -36,14 +36,14 @@
         </select>
     </div>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section class="mt-6 overflow-hidden card">
         <ul class="divide-y divide-slate-100">
             @forelse ($products as $product)
                 <li wire:key="product-{{ $product->id }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                     @if ($product->imageUrl())
-                        <img src="{{ $product->imageUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded-xl object-cover">
+                        <img loading="lazy" decoding="async" src="{{ $product->imageUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded-2xl object-cover">
                     @else
-                        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs font-semibold text-slate-400">No image</span>
+                        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-xs font-semibold text-slate-400">No image</span>
                     @endif
 
                     <div class="min-w-0 flex-1">

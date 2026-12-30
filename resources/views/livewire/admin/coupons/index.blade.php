@@ -1,26 +1,26 @@
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <p class="text-sm font-semibold text-orange-600">Administration</p>
+    <p class="eyebrow">Administration</p>
     <div class="mt-2 flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Coupons</h1>
-        <a href="{{ route('admin.coupons.create') }}" class="rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600">Add coupon</a>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-950">Coupons</h1>
+        <a href="{{ route('admin.coupons.create') }}" class="rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Add coupon</a>
     </div>
     @include('livewire.admin.partials.nav')
 
     @error('coupon')
-        <div role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+        <div role="alert" class="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
     @enderror
 
     <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search coupon codes"
-        class="mt-8 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 sm:max-w-xs">
+        class="mt-8 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 sm:max-w-xs">
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section class="mt-6 overflow-hidden card">
         <ul class="divide-y divide-slate-100">
             @forelse ($coupons as $coupon)
                 <li wire:key="admin-coupon-{{ $coupon->getKey() }}" class="flex flex-col gap-4 p-5 lg:flex-row lg:items-center">
                     <div class="min-w-0 flex-1">
                         <p class="flex flex-wrap items-center gap-2">
                             <span class="font-mono font-bold text-slate-950">{{ $coupon->code }}</span>
-                            <span class="text-sm font-semibold text-orange-600">{{ $coupon->describe() }}</span>
+                            <span class="text-sm font-semibold text-brand-700">{{ $coupon->describe() }}</span>
                             @if (! $coupon->is_active)
                                 <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Inactive</span>
                             @elseif ($coupon->isExpired())
@@ -39,13 +39,13 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ route('admin.coupons.edit', ['coupon' => $coupon->public_id]) }}"
-                            class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Edit</a>
+                            class="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Edit</a>
                         <button type="button" wire:click="toggleActive('{{ $coupon->public_id }}')"
-                            class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            class="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                             {{ $coupon->is_active ? 'Deactivate' : 'Activate' }}
                         </button>
                         <button type="button" wire:click="delete('{{ $coupon->public_id }}')" wire:confirm="Delete coupon {{ $coupon->code }}?"
-                            class="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Delete</button>
+                            class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Delete</button>
                     </div>
                 </li>
             @empty

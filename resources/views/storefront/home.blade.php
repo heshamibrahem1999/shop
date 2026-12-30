@@ -20,6 +20,10 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z" fill="currentColor"/></svg>
                 <span>Deals</span>
             </a>
+            <span class="shop-nav__item shop-nav__item--disabled" title="Saved items are coming soon" aria-label="Saved items, coming soon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.6 4.6 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span>Saved</span>
+            </span>
             <a class="shop-nav__item" href="{{ route('cart.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg>
                 <span>Cart ({{ app(\App\Application\Ordering\CartService::class)->count() }})</span>
@@ -41,6 +45,20 @@
 
 <main id="main-content" class="shop-main">
     <div class="shop-container">
+        <div class="shop-search-strip">
+            <form method="GET" action="{{ route('products.index') }}" role="search">
+                <label class="sr-only" for="home-search">Search products</label>
+                <input id="home-search" type="search" name="q" placeholder="Search products, categories and stores…">
+                <button type="submit">Search</button>
+            </form>
+            <nav class="shop-category-chips" aria-label="Popular categories">
+                <a class="is-deals" href="{{ route('products.index', ['deals' => 1]) }}">⚡ Flash deals</a>
+                @foreach ($categories->take(5) as $chipCategory)
+                    <a href="{{ route('products.index', ['category' => $chipCategory->slug]) }}">{{ $chipCategory->name }}</a>
+                @endforeach
+            </nav>
+        </div>
+
         <x-storefront.hero-slider :slides="$homepage['heroSlides']" />
 
         <section id="categories" class="shop-section shop-categories-section" aria-labelledby="categories-title">
@@ -167,10 +185,10 @@
             <p>Your everyday marketplace<br>for everything you love.</p>
         </div>
         <div class="shop-footer__links" aria-label="Footer navigation">
-            <a href="#about">About</a>
-            <a href="#help">Help</a>
-            <a href="#contact">Contact</a>
-            <a href="#privacy">Privacy</a>
+            <a href="{{ route('products.index') }}">Products</a>
+            <a href="{{ route('products.index', ['deals' => 1]) }}">Deals</a>
+            <a href="{{ route('register', ['type' => 'seller']) }}">Sell on Shop</a>
+            <a href="{{ route('orders.index') }}">My orders</a>
         </div>
         <div class="shop-footer__social" aria-label="Social media links">
             <a href="#instagram" aria-label="Instagram">◎</a>
