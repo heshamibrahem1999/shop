@@ -126,6 +126,10 @@
                 <p class="mt-1 text-xs leading-5 text-slate-500">Confirm, ship and deliver buyer orders.</p>
                 <span class="mt-3 inline-flex rounded-full bg-orange-500 px-2 py-1 text-[11px] font-semibold text-white">{{ $vendor->orders_count }} {{ Str::plural('order', $vendor->orders_count) }}</span>
             </a>
+            <a href="{{ route('vendor.reviews.index', ['vendor' => $vendor->public_id]) }}" class="rounded-xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300">
+                <p class="font-semibold text-slate-800">Reviews</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">What buyers said after receiving your products.</p>
+            </a>
             @foreach ([
                 ['Inventory', 'Stock quantities are set on each product.'],
                 ['Team settings', 'Invitations and role management are a separate upcoming module.'],

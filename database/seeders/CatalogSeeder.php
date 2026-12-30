@@ -66,6 +66,16 @@ class CatalogSeeder extends Seeder
                 'status' => ProductStatus::Active,
             ])->save();
 
+            // One running flash deal so the homepage section and deal
+            // pricing can be tried right after seeding.
+            if ($slug === 'wireless-headphones') {
+                $product->forceFill([
+                    'deal_price_minor' => 4500,
+                    'deal_starts_at' => now()->subHour(),
+                    'deal_ends_at' => now()->addDays(2),
+                ])->save();
+            }
+
             $imagePath = public_path('assets/images/catalog/'.$image);
 
             if ($product->getFirstMedia('images') === null && is_file($imagePath)) {

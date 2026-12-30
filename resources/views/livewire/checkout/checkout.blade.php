@@ -136,11 +136,42 @@
                     </li>
                 @endforeach
             </ul>
+            <div class="mt-6 border-t border-slate-100 pt-5">
+                <label for="coupon_code" class="mb-1.5 block text-sm font-medium text-slate-700">Coupon code <span class="font-normal text-slate-400">(optional)</span></label>
+                @if ($applied_coupon_code && $couponPreview)
+                    <div class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm">
+                        <span class="font-semibold text-emerald-800">{{ $couponPreview['code'] }} applied</span>
+                        <button type="button" wire:click="removeCoupon" class="font-semibold text-emerald-700 transition hover:text-emerald-900">Remove</button>
+                    </div>
+                @else
+                    <div class="flex gap-2">
+                        <input id="coupon_code" type="text" wire:model="coupon_code" placeholder="e.g. WELCOME10" autocomplete="off"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                        <button type="button" wire:click="applyCoupon"
+                            class="shrink-0 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Apply</button>
+                    </div>
+                @endif
+                @error('coupon_code') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                @if ($couponPreviewError)
+                    <p class="mt-1.5 text-sm text-red-600">{{ $couponPreviewError }}</p>
+                @endif
+            </div>
+
             <dl class="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm">
                 @foreach ($totalsByCurrency as $currency => $minor)
                     <div class="flex items-center justify-between">
-                        <dt class="text-slate-500">Total{{ count($totalsByCurrency) > 1 ? ' ('.$currency.')' : '' }}</dt>
-                        <dd class="text-base font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($minor, $currency) }}</dd>
+                        <dt class="text-slate-500">Subtotal{{ count($totalsByCurrency) > 1 ? ' ('.$currency.')' : '' }}</dt>
+                        <dd class="font-semibold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($minor, $currency) }}</dd>
+                    </div>
+                    @if ($couponPreview && $couponPreview['currency'] === $currency && $couponPreview['discount_minor'] > 0)
+                        <div class="flex items-center justify-between">
+                            <dt class="text-emerald-700">Coupon {{ $couponPreview['code'] }}</dt>
+                            <dd class="font-semibold text-emerald-700">−{{ \App\Support\Money\MoneyFormatter::formatMinor($couponPreview['discount_minor'], $currency) }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex items-center justify-between">
+                        <dt class="font-semibold text-slate-950">Total{{ count($totalsByCurrency) > 1 ? ' ('.$currency.')' : '' }}</dt>
+                        <dd class="text-base font-bold text-slate-950">{{ \App\Support\Money\MoneyFormatter::formatMinor($minor - ($couponPreview && $couponPreview['currency'] === $currency ? $couponPreview['discount_minor'] : 0), $currency) }}</dd>
                     </div>
                 @endforeach
                 <div class="flex items-center justify-between">

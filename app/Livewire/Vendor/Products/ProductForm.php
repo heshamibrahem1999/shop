@@ -50,6 +50,12 @@ final class ProductForm extends Component
 
     public string $status = 'draft';
 
+    public ?string $deal_price = null;
+
+    public ?string $deal_starts_at = null;
+
+    public ?string $deal_ends_at = null;
+
     public ?TemporaryUploadedFile $image = null;
 
     #[Locked]
@@ -78,6 +84,11 @@ final class ProductForm extends Component
             $this->currency = $product->currency;
             $this->stock_quantity = $product->stock_quantity;
             $this->status = $product->status->value;
+            $this->deal_price = $product->deal_price_minor === null
+                ? null
+                : $this->minorToDecimal($product->deal_price_minor);
+            $this->deal_starts_at = $product->deal_starts_at?->format('Y-m-d\TH:i');
+            $this->deal_ends_at = $product->deal_ends_at?->format('Y-m-d\TH:i');
         } else {
             Gate::authorize('create', [Product::class, $vendor]);
 
@@ -128,6 +139,9 @@ final class ProductForm extends Component
             'currency' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'status' => ['required', Rule::enum(ProductStatus::class)],
+            'deal_price' => ['nullable', 'numeric', 'gt:0', 'lt:price', 'required_with:deal_starts_at,deal_ends_at'],
+            'deal_starts_at' => ['nullable', 'date', 'required_with:deal_price'],
+            'deal_ends_at' => ['nullable', 'date', 'required_with:deal_price', 'after:deal_starts_at'],
             'image' => ['nullable', 'image', 'max:4096'],
         ];
     }
@@ -158,6 +172,11 @@ final class ProductForm extends Component
             'currency' => $validated['currency'],
             'stock_quantity' => $validated['stock_quantity'],
             'status' => $validated['status'],
+            'deal_price_minor' => empty($validated['deal_price'])
+                ? null
+                : $this->decimalToMinor($validated['deal_price'], $validated['currency']),
+            'deal_starts_at' => empty($validated['deal_price']) ? null : ($validated['deal_starts_at'] ?? null),
+            'deal_ends_at' => empty($validated['deal_price']) ? null : ($validated['deal_ends_at'] ?? null),
         ];
 
         if ($this->product !== null) {

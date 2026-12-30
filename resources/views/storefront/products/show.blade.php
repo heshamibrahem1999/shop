@@ -53,12 +53,25 @@
                 </p>
 
                 <p class="mt-6 flex items-baseline gap-3">
-                    <span class="text-3xl font-bold text-slate-950">{{ $product->formattedPrice() }}</span>
-                    @if ($product->formattedCompareAtPrice())
-                        <del class="text-lg text-slate-400">{{ $product->formattedCompareAtPrice() }}</del>
+                    <span class="text-3xl font-bold text-slate-950">{{ $product->formattedEffectivePrice() }}</span>
+                    @if ($product->formattedWasPrice())
+                        <del class="text-lg text-slate-400">{{ $product->formattedWasPrice() }}</del>
                         <span class="rounded-full bg-red-50 px-2.5 py-1 text-sm font-semibold text-red-700">-{{ $product->discountPercentage() }}%</span>
                     @endif
                 </p>
+
+                @if ($product->reviewsCount() > 0)
+                    <p class="mt-3 text-sm font-semibold text-amber-600">
+                        ★ {{ number_format($product->averageRating(), 1) }}
+                        <span class="font-normal text-slate-500">({{ $product->reviewsCount() }} {{ Str::plural('review', $product->reviewsCount()) }})</span>
+                    </p>
+                @endif
+
+                @if ($product->isFlashDealActive())
+                    <p class="mt-3 inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-800">
+                        Flash deal ends {{ $product->deal_ends_at->format('M j, Y, g:i a') }}
+                    </p>
+                @endif
 
                 <p class="mt-3 text-sm font-medium {{ $product->isInStock() ? 'text-emerald-700' : 'text-red-700' }}">
                     {{ $product->isInStock() ? 'In stock' : 'Out of stock' }}
@@ -71,6 +84,8 @@
                 <livewire:storefront.add-to-cart :product="$product" :key="'add-to-cart-'.$product->public_id" />
             </div>
         </section>
+
+        <livewire:storefront.product-reviews :product="$product" :key="'reviews-'.$product->public_id" />
 
         @if ($relatedProducts->isNotEmpty())
             <section class="shop-section" aria-labelledby="related-title">

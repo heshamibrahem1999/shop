@@ -2,6 +2,7 @@
 
 namespace App\Application\Ordering;
 
+use App\Application\Promotions\CouponService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\OrderStatus;
@@ -9,6 +10,7 @@ use App\Domain\Ordering\Enums\PaymentMethod;
 use App\Domain\Ordering\Exceptions\EmptyCartException;
 use App\Domain\Ordering\Exceptions\InsufficientStockException;
 use App\Domain\Ordering\Models\Order;
+use App\Domain\Promotions\Models\CouponUsage;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +28,7 @@ final class PlaceOrderAction
 {
     public function __construct(
         private readonly CartService $cart,
+        private readonly CouponService $coupons,
     ) {}
 
     /**
@@ -36,6 +39,7 @@ final class PlaceOrderAction
         Address $address,
         PaymentMethod $paymentMethod = PaymentMethod::CashOnDelivery,
         ?string $notes = null,
+        ?string $couponCode = null,
     ): Collection {
         if ($address->user_id !== $user->getKey()) {
             throw ValidationException::withMessages([
@@ -49,7 +53,7 @@ final class PlaceOrderAction
             throw new EmptyCartException;
         }
 
-        $orders = DB::transaction(function () use ($user, $address, $paymentMethod, $notes, $lines): Collection {
+        $orders = DB::transaction(function () use ($user, $address, $paymentMethod, $notes, $couponCode, $lines): Collection {
             // Re-read every product fresh and locked, in a stable order,
             // so prices, availability and stock are current.
             $products = Product::query()
@@ -96,11 +100,35 @@ final class PlaceOrderAction
                 }
             }
 
-            $orders = $freshLines
-                ->groupBy(fn (CartLine $line): string => $line->product->vendor_id.'|'.$line->product->currency)
-                ->map(function (Collection $vendorLines) use ($user, $address, $paymentMethod, $notes): Order {
+            $groups = $freshLines
+                ->groupBy(fn (CartLine $line): string => $line->product->vendor_id.'|'.$line->product->currency);
+
+            // A coupon discounts only the order groups priced in its
+            // currency; the discount is shared across them in
+            // proportion to their subtotals. The coupon row is locked
+            // while its usage limits are checked and recorded, so the
+            // last allowed use cannot be spent twice.
+            $coupon = null;
+            $discountByGroup = [];
+
+            if ($couponCode !== null && trim($couponCode) !== '') {
+                $coupon = $this->coupons->findUsable($couponCode, $user, lock: true);
+
+                $eligibleSubtotals = $groups
+                    ->filter(fn (Collection $vendorLines): bool => $vendorLines->first()->product->currency === $coupon->currency)
+                    ->map(fn (Collection $vendorLines): int => (int) $vendorLines->sum(
+                        fn (CartLine $line): int => $line->lineTotalMinor(),
+                    ))
+                    ->all();
+
+                $discountByGroup = $this->coupons->allocate($coupon, $eligibleSubtotals);
+            }
+
+            $orders = $groups
+                ->map(function (Collection $vendorLines, string $groupKey) use ($user, $address, $paymentMethod, $notes, $coupon, $discountByGroup): Order {
                     $first = $vendorLines->first();
                     $subtotalMinor = (int) $vendorLines->sum(fn (CartLine $line): int => $line->lineTotalMinor());
+                    $discountMinor = (int) ($discountByGroup[$groupKey] ?? 0);
 
                     $order = Order::query()->create([
                         'user_id' => $user->getKey(),
@@ -112,7 +140,9 @@ final class PlaceOrderAction
                         'currency' => $first->product->currency,
                         'subtotal_minor' => $subtotalMinor,
                         'shipping_minor' => 0,
-                        'total_minor' => $subtotalMinor,
+                        'discount_minor' => $discountMinor,
+                        'coupon_code' => $discountMinor > 0 ? $coupon?->code : null,
+                        'total_minor' => $subtotalMinor - $discountMinor,
                         'recipient_name' => $address->recipient_name,
                         'phone' => $address->phone,
                         'country_code' => $address->country_code,
@@ -129,7 +159,7 @@ final class PlaceOrderAction
                             'product_id' => $line->product->getKey(),
                             'product_name' => $line->product->name,
                             'product_sku' => $line->product->sku,
-                            'unit_price_minor' => $line->product->price_minor,
+                            'unit_price_minor' => $line->product->effectivePriceMinor(),
                             'quantity' => $line->quantity,
                             'line_total_minor' => $line->lineTotalMinor(),
                         ]);
@@ -138,6 +168,20 @@ final class PlaceOrderAction
                     return $order->load(['items', 'vendor']);
                 })
                 ->values();
+
+            if ($coupon !== null) {
+                $discountedOrders = $orders->filter(
+                    fn (Order $order): bool => (int) $order->discount_minor > 0,
+                );
+
+                CouponUsage::query()->create([
+                    'coupon_id' => $coupon->getKey(),
+                    'user_id' => $user->getKey(),
+                    'order_id' => $discountedOrders->first()?->getKey(),
+                    'discount_minor' => (int) $discountedOrders->sum('discount_minor'),
+                    'currency' => $coupon->currency,
+                ]);
+            }
 
             $this->cart->clear();
 

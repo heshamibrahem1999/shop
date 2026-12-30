@@ -30,6 +30,6 @@ class CartItem extends Model
 
     public function lineTotal(): Money
     {
-        return $this->product->price()->multipliedBy($this->quantity);
+        return $this->product->effectivePrice()->multipliedBy($this->quantity);
     }
 }

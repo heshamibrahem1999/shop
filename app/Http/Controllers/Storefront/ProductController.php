@@ -20,6 +20,8 @@ class ProductController extends Controller
         $products = Product::query()
             ->publiclyVisible()
             ->with(['vendor', 'category', 'media'])
+            ->withAvg('visibleReviews', 'rating')
+            ->withCount('visibleReviews')
             ->when($search !== '', fn ($query) => $query
                 ->where('name', 'like', '%'.$search.'%'))
             ->when($categorySlug !== '', fn ($query) => $query
@@ -28,9 +30,17 @@ class ProductController extends Controller
             ->when($vendorSlug !== '', fn ($query) => $query
                 ->whereHas('vendor', fn ($vendorQuery) => $vendorQuery
                     ->where('slug', $vendorSlug)))
-            ->when($dealsOnly, fn ($query) => $query
-                ->whereNotNull('compare_at_price_minor')
-                ->whereColumn('compare_at_price_minor', '>', 'price_minor'))
+            ->when($dealsOnly, fn ($query) => $query->where(function ($inner): void {
+                $inner->where(function ($compareAt): void {
+                    $compareAt->whereNotNull('compare_at_price_minor')
+                        ->whereColumn('compare_at_price_minor', '>', 'price_minor');
+                })->orWhere(function ($flash): void {
+                    $flash->whereNotNull('deal_price_minor')
+                        ->where('deal_starts_at', '<=', now())
+                        ->where('deal_ends_at', '>', now())
+                        ->whereColumn('deal_price_minor', '<', 'price_minor');
+                });
+            }))
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -53,6 +63,8 @@ class ProductController extends Controller
         $product = Product::query()
             ->publiclyVisible()
             ->with(['vendor', 'category', 'media'])
+            ->withAvg('visibleReviews', 'rating')
+            ->withCount('visibleReviews')
             ->where('slug', $productSlug)
             ->whereHas('vendor', fn ($query) => $query->where('slug', $vendorSlug))
             ->firstOrFail();
@@ -60,6 +72,8 @@ class ProductController extends Controller
         $relatedProducts = Product::query()
             ->publiclyVisible()
             ->with(['vendor', 'category', 'media'])
+            ->withAvg('visibleReviews', 'rating')
+            ->withCount('visibleReviews')
             ->where('category_id', $product->category_id)
             ->whereKeyNot($product->getKey())
             ->latest()

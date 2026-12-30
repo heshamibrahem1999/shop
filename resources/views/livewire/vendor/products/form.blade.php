@@ -107,6 +107,35 @@
                 @error('status') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
+            <div class="sm:col-span-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <p class="text-sm font-semibold text-amber-950">Flash deal <span class="font-normal text-amber-700">(optional)</span></p>
+                <p class="mt-1 text-xs leading-5 text-amber-800">Set a lower price for a limited window. Shoppers pay the deal price only while the window is open; afterwards the regular price returns automatically.</p>
+                <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="deal_price" class="mb-1.5 block text-sm font-medium text-slate-700">Deal price</label>
+                        <input id="deal_price" type="number" step="0.01" min="0" wire:model="deal_price"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                            placeholder="149.00">
+                        @error('deal_price') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="deal_starts_at" class="mb-1.5 block text-sm font-medium text-slate-700">Starts at</label>
+                        <input id="deal_starts_at" type="datetime-local" wire:model="deal_starts_at"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                        @error('deal_starts_at') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="deal_ends_at" class="mb-1.5 block text-sm font-medium text-slate-700">Ends at</label>
+                        <input id="deal_ends_at" type="datetime-local" wire:model="deal_ends_at"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                        @error('deal_ends_at') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                @if ($product?->isFlashDealActive())
+                    <p class="mt-3 text-xs font-semibold text-amber-800">This deal is live now and ends {{ $product->deal_ends_at->format('M j, Y, g:i a') }}.</p>
+                @endif
+            </div>
+
             <div>
                 <label for="image" class="mb-1.5 block text-sm font-medium text-slate-700">Product image <span class="font-normal text-slate-400">(optional)</span></label>
                 <input id="image" type="file" wire:model="image" accept="image/*"

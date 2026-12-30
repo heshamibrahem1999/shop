@@ -21,12 +21,12 @@ final readonly class CartLine
 
     public function lineTotalMinor(): int
     {
-        return $this->product->price_minor * $this->quantity;
+        return $this->product->effectivePriceMinor() * $this->quantity;
     }
 
     public function lineTotal(): Money
     {
-        return $this->product->price()->multipliedBy($this->quantity);
+        return $this->product->effectivePrice()->multipliedBy($this->quantity);
     }
 
     public function formattedLineTotal(): string

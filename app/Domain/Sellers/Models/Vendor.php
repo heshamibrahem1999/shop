@@ -4,6 +4,7 @@ namespace App\Domain\Sellers\Models;
 
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Ordering\Models\Order;
+use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorMembershipStatus;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Models\User;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * @property VendorStatus $status
@@ -57,6 +59,18 @@ class Vendor extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function reviews(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            ProductReview::class,
+            Product::class,
+            'vendor_id',
+            'product_id',
+            'id',
+            'id',
+        );
     }
 
     public function createdBy(): BelongsTo

@@ -3,6 +3,7 @@
 namespace App\Domain\Catalog\Models;
 
 use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Enums\VendorStatus;
 use App\Domain\Sellers\Models\Vendor;
 use App\Support\Models\HasPublicId;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -28,6 +31,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $sku
  * @property int $price_minor
  * @property int|null $compare_at_price_minor
+ * @property int|null $deal_price_minor
+ * @property Carbon|null $deal_starts_at
+ * @property Carbon|null $deal_ends_at
  * @property string $currency
  * @property int $stock_quantity
  * @property ProductStatus $status
@@ -43,6 +49,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'sku',
     'price_minor',
     'compare_at_price_minor',
+    'deal_price_minor',
+    'deal_starts_at',
+    'deal_ends_at',
     'currency',
     'stock_quantity',
     'status',
@@ -62,6 +71,9 @@ class Product extends Model implements HasMedia
         return [
             'price_minor' => 'integer',
             'compare_at_price_minor' => 'integer',
+            'deal_price_minor' => 'integer',
+            'deal_starts_at' => 'datetime',
+            'deal_ends_at' => 'datetime',
             'stock_quantity' => 'integer',
             'status' => ProductStatus::class,
         ];
@@ -77,6 +89,45 @@ class Product extends Model implements HasMedia
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function visibleReviews(): HasMany
+    {
+        return $this->reviews()->visible();
+    }
+
+    /**
+     * Average of visible ratings, or null when nobody has reviewed yet.
+     * Uses the withAvg aggregate when the listing query loaded it.
+     */
+    public function averageRating(): ?float
+    {
+        $average = $this->getAttribute('visible_reviews_avg_rating');
+
+        if ($average !== null) {
+            return round((float) $average, 1);
+        }
+
+        if ($this->getAttribute('visible_reviews_count') !== null
+            && (int) $this->getAttribute('visible_reviews_count') === 0) {
+            return null;
+        }
+
+        $average = $this->visibleReviews()->avg('rating');
+
+        return $average === null ? null : round((float) $average, 1);
+    }
+
+    public function reviewsCount(): int
+    {
+        $count = $this->getAttribute('visible_reviews_count');
+
+        return $count !== null ? (int) $count : $this->visibleReviews()->count();
     }
 
     public function registerMediaCollections(): void
@@ -108,6 +159,69 @@ class Product extends Model implements HasMedia
                 ->where('is_active', true));
     }
 
+    /**
+     * Products whose flash deal window covers the current moment.
+     * Expiry is a time comparison, so no scheduled job is needed for
+     * prices to revert.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function scopeWithActiveFlashDeal(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('deal_price_minor')
+            ->whereNotNull('deal_starts_at')
+            ->whereNotNull('deal_ends_at')
+            ->where('deal_starts_at', '<=', now())
+            ->where('deal_ends_at', '>', now())
+            ->whereColumn('deal_price_minor', '<', 'price_minor');
+    }
+
+    public function isFlashDealActive(): bool
+    {
+        return $this->deal_price_minor !== null
+            && $this->deal_price_minor < $this->price_minor
+            && $this->deal_starts_at !== null
+            && $this->deal_ends_at !== null
+            && $this->deal_starts_at->lte(now())
+            && $this->deal_ends_at->gt(now());
+    }
+
+    /**
+     * The price shoppers actually pay right now: the flash deal price
+     * while its window is open, otherwise the regular price.
+     */
+    public function effectivePriceMinor(): int
+    {
+        return $this->isFlashDealActive() ? (int) $this->deal_price_minor : $this->price_minor;
+    }
+
+    public function effectivePrice(): Money
+    {
+        return Money::ofMinor($this->effectivePriceMinor(), $this->currency);
+    }
+
+    public function formattedEffectivePrice(): string
+    {
+        return $this->formatMoney($this->effectivePrice());
+    }
+
+    /**
+     * The crossed-out "was" price: the regular price during a flash
+     * deal, otherwise the compare-at price when one is set.
+     */
+    public function formattedWasPrice(): ?string
+    {
+        if ($this->isFlashDealActive()) {
+            $was = max($this->price_minor, (int) $this->compare_at_price_minor);
+
+            return $this->formatMoney(Money::ofMinor($was, $this->currency));
+        }
+
+        return $this->formattedCompareAtPrice();
+    }
+
     public function price(): Money
     {
         return Money::ofMinor($this->price_minor, $this->currency);
@@ -134,11 +248,16 @@ class Product extends Model implements HasMedia
 
     public function discountPercentage(): ?int
     {
-        if ($this->compare_at_price_minor === null || $this->compare_at_price_minor <= $this->price_minor) {
+        $was = $this->isFlashDealActive()
+            ? max($this->price_minor, (int) $this->compare_at_price_minor)
+            : $this->compare_at_price_minor;
+        $now = $this->effectivePriceMinor();
+
+        if ($was === null || $was <= $now) {
             return null;
         }
 
-        return (int) round((1 - $this->price_minor / $this->compare_at_price_minor) * 100);
+        return (int) round((1 - $now / $was) * 100);
     }
 
     public function isInStock(): bool

@@ -56,7 +56,7 @@
                         <p class="mt-1 text-sm text-slate-500">
                             {{ $product->vendor->name }} · {{ $product->category->name }}@if ($product->sku) · SKU {{ $product->sku }}@endif
                         </p>
-                        <p class="mt-1 text-xs text-slate-400">{{ $product->formattedPrice() }} · {{ $product->stock_quantity }} in stock</p>
+                        <p class="mt-1 text-xs text-slate-400">{{ $product->formattedEffectivePrice() }} · {{ $product->stock_quantity }} in stock</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @if ($product->status->value === 'active')

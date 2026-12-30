@@ -27,7 +27,7 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <a href="{{ route('products.show', ['vendorSlug' => $line->product->vendor->slug, 'productSlug' => $line->product->slug]) }}" class="font-semibold text-slate-950 transition hover:text-orange-600">{{ $line->product->name }}</a>
-                                        <p class="mt-1 text-sm text-slate-500">Sold by {{ $line->product->vendor->name }} · {{ $line->product->formattedPrice() }} each</p>
+                                        <p class="mt-1 text-sm text-slate-500">Sold by {{ $line->product->vendor->name }} · {{ $line->product->formattedEffectivePrice() }} each</p>
                                     </div>
                                     <p class="font-bold text-slate-950">{{ $line->formattedLineTotal() }}</p>
                                 </div>

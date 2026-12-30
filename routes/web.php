@@ -6,10 +6,13 @@ use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Livewire\Admin\Categories\CategoryForm;
 use App\Livewire\Admin\Categories\Index as AdminCategories;
+use App\Livewire\Admin\Coupons\CouponForm;
+use App\Livewire\Admin\Coupons\Index as AdminCoupons;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Admin\Orders\Index as AdminOrders;
 use App\Livewire\Admin\Orders\Show as AdminOrderShow;
 use App\Livewire\Admin\Products\Index as AdminProducts;
+use App\Livewire\Admin\Reviews\Index as AdminReviews;
 use App\Livewire\Admin\Vendors\Index as AdminVendors;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -27,6 +30,7 @@ use App\Livewire\Vendor\Orders\Index as VendorOrders;
 use App\Livewire\Vendor\Orders\Show as VendorOrderShow;
 use App\Livewire\Vendor\Products\Index as VendorProducts;
 use App\Livewire\Vendor\Products\ProductForm;
+use App\Livewire\Vendor\Reviews\Index as VendorReviews;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -76,6 +80,7 @@ Route::middleware(['auth', 'verified', 'seller'])
         Route::get('/{vendor}/products/{product}/edit', ProductForm::class)->name('products.edit');
         Route::get('/{vendor}/orders', VendorOrders::class)->name('orders.index');
         Route::get('/{vendor}/orders/{order}', VendorOrderShow::class)->name('orders.show');
+        Route::get('/{vendor}/reviews', VendorReviews::class)->name('reviews.index');
     });
 
 Route::middleware(['auth', 'verified', 'admin'])
@@ -90,4 +95,8 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/categories/{category}/edit', CategoryForm::class)->name('categories.edit');
         Route::get('/orders', AdminOrders::class)->name('orders.index');
         Route::get('/orders/{order}', AdminOrderShow::class)->name('orders.show');
+        Route::get('/reviews', AdminReviews::class)->name('reviews.index');
+        Route::get('/coupons', AdminCoupons::class)->name('coupons.index');
+        Route::get('/coupons/create', CouponForm::class)->name('coupons.create');
+        Route::get('/coupons/{coupon}/edit', CouponForm::class)->name('coupons.edit');
     });

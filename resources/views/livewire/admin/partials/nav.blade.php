@@ -5,6 +5,8 @@
         ['admin.products.index', 'Products'],
         ['admin.categories.index', 'Categories'],
         ['admin.orders.index', 'Orders'],
+        ['admin.reviews.index', 'Reviews'],
+        ['admin.coupons.index', 'Coupons'],
     ] as [$routeName, $label])
         <a href="{{ route($routeName) }}" @class([
             'rounded-full px-4 py-2 text-sm font-semibold transition',

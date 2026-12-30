@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Domain\Identity\Enums\AccountType;
+use App\Domain\Promotions\Enums\CouponType;
+use App\Domain\Promotions\Models\Coupon;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -69,6 +71,24 @@ class DatabaseSeeder extends Seeder
                 'address_line_1' => '12 Corniche Road',
                 'is_default_shipping' => true,
                 'is_default_billing' => true,
+            ],
+        );
+
+        // Demo coupon for trying checkout discounts. Catalog prices are
+        // in USD, so the coupon is scoped to USD orders.
+        Coupon::query()->updateOrCreate(
+            ['code' => 'WELCOME10'],
+            [
+                'public_id' => Coupon::query()->where('code', 'WELCOME10')->value('public_id') ?: (string) Str::ulid(),
+                'type' => CouponType::Percent,
+                'percent_off' => 10,
+                'amount_minor' => null,
+                'currency' => 'USD',
+                'min_subtotal_minor' => null,
+                'max_uses' => null,
+                'per_user_limit' => null,
+                'expires_at' => now()->addDays(90),
+                'is_active' => true,
             ],
         );
 

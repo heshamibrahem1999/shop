@@ -27,7 +27,9 @@ class HomeController extends Controller
 
         $visibleProducts = fn (): Builder => Product::query()
             ->publiclyVisible()
-            ->with(['vendor', 'category', 'media']);
+            ->with(['vendor', 'category', 'media'])
+            ->withAvg('visibleReviews', 'rating')
+            ->withCount('visibleReviews');
 
         return view('storefront.home', [
             'homepage' => $homepage,
@@ -36,13 +38,12 @@ class HomeController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(),
-            'flashDeals' => $visibleProducts()
-                ->whereNotNull('compare_at_price_minor')
-                ->whereColumn('compare_at_price_minor', '>', 'price_minor')
-                ->orderByRaw('(compare_at_price_minor - price_minor) * 1.0 / compare_at_price_minor DESC')
-                ->orderByDesc('id')
+            'flashDeals' => $flashDeals = $visibleProducts()
+                ->withActiveFlashDeal()
+                ->orderBy('deal_ends_at')
                 ->limit(3)
                 ->get(),
+            'flashDealsEndAt' => $flashDeals->min('deal_ends_at'),
             'trendingProducts' => $visibleProducts()
                 ->orderByDesc('stock_quantity')
                 ->latest()

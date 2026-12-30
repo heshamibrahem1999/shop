@@ -6,6 +6,8 @@ use App\Domain\Identity\Enums\AccountType;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Models\Cart;
 use App\Domain\Ordering\Models\Order;
+use App\Domain\Promotions\Models\CouponUsage;
+use App\Domain\Reviews\Models\ProductReview;
 use App\Domain\Sellers\Models\Vendor;
 use App\Domain\Sellers\Models\VendorMembership;
 use Database\Factories\UserFactory;
@@ -81,6 +83,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function couponUsages(): HasMany
+    {
+        return $this->hasMany(CouponUsage::class);
     }
 
     public function addresses(): HasMany

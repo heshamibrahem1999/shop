@@ -4,6 +4,7 @@ namespace App\Livewire\Checkout;
 
 use App\Application\Ordering\CartService;
 use App\Application\Ordering\PlaceOrderAction;
+use App\Application\Promotions\CouponService;
 use App\Domain\Identity\Models\Address;
 use App\Domain\Ordering\Enums\PaymentMethod;
 use App\Domain\Ordering\Exceptions\EmptyCartException;
@@ -13,6 +14,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -47,6 +49,10 @@ final class Checkout extends Component
 
     public ?string $notes = null;
 
+    public string $coupon_code = '';
+
+    public ?string $applied_coupon_code = null;
+
     public function mount(): ?RedirectResponse
     {
         $user = $this->user();
@@ -70,6 +76,37 @@ final class Checkout extends Component
         }
 
         return null;
+    }
+
+    public function updatedCouponCode(): void
+    {
+        if ($this->applied_coupon_code !== null
+            && app(CouponService::class)->normalizeCode($this->coupon_code) !== $this->applied_coupon_code) {
+            $this->applied_coupon_code = null;
+        }
+    }
+
+    public function applyCoupon(): void
+    {
+        $this->resetValidation('coupon_code');
+
+        try {
+            $coupon = app(CouponService::class)->findUsable($this->coupon_code, $this->user());
+            $this->previewDiscount($coupon->code);
+        } catch (ValidationException $exception) {
+            $this->applied_coupon_code = null;
+            throw $exception;
+        }
+
+        $this->applied_coupon_code = $coupon->code;
+        $this->coupon_code = $coupon->code;
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->coupon_code = '';
+        $this->applied_coupon_code = null;
+        $this->resetValidation('coupon_code');
     }
 
     public function placeOrder(): ?RedirectResponse
@@ -130,7 +167,14 @@ final class Checkout extends Component
                 $address,
                 PaymentMethod::from($validated['payment_method']),
                 $validated['notes'] ?? null,
+                $this->applied_coupon_code ?? (trim($this->coupon_code) !== '' ? $this->coupon_code : null),
             );
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $this->addError($field === 'coupon_code' ? 'coupon_code' : 'checkout', $messages[0]);
+            }
+
+            return null;
         } catch (EmptyCartException|InsufficientStockException $exception) {
             $this->addError('checkout', $exception->getMessage());
 
@@ -150,14 +194,55 @@ final class Checkout extends Component
     {
         $cart = app(CartService::class);
 
+        $couponPreview = null;
+        $couponPreviewError = null;
+
+        if ($this->applied_coupon_code !== null) {
+            try {
+                $couponPreview = $this->previewDiscount($this->applied_coupon_code);
+            } catch (ValidationException $exception) {
+                $couponPreviewError = $exception->errors()['coupon_code'][0] ?? 'That coupon cannot be used with this cart.';
+            }
+        }
+
         return view('livewire.checkout.checkout', [
             'lines' => $cart->lines(),
             'totalsByCurrency' => $cart->totalsByCurrency(),
+            'couponPreview' => $couponPreview,
+            'couponPreviewError' => $couponPreviewError,
             'addresses' => $this->user()->addresses()
                 ->orderByDesc('is_default_shipping')
                 ->orderBy('id')
                 ->get(),
         ]);
+    }
+
+    /**
+     * Discount the applied coupon would give this cart, grouped the
+     * same way orders will be split at placement.
+     *
+     * @return array{code: string, currency: string, discount_minor: int}
+     */
+    private function previewDiscount(string $code): array
+    {
+        $coupons = app(CouponService::class);
+        $coupon = $coupons->findUsable($code, $this->user());
+
+        $eligibleSubtotals = app(CartService::class)->lines()
+            ->filter(fn ($line): bool => $line->product->currency === $coupon->currency)
+            ->groupBy(fn ($line): string => $line->product->vendor_id.'|'.$line->product->currency)
+            ->map(fn ($vendorLines): int => (int) $vendorLines->sum(
+                fn ($line): int => $line->lineTotalMinor(),
+            ))
+            ->all();
+
+        $allocation = $coupons->allocate($coupon, $eligibleSubtotals);
+
+        return [
+            'code' => $coupon->code,
+            'currency' => $coupon->currency,
+            'discount_minor' => (int) array_sum($allocation),
+        ];
     }
 
     private function user(): User

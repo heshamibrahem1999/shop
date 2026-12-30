@@ -27,11 +27,15 @@
         <h3><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
         <div class="shop-product-card__bottom">
             <div class="shop-product-card__price-group">
-                <span class="shop-product-card__price">{{ $product->formattedPrice() }}</span>
-                @if ($product->formattedCompareAtPrice())
-                    <del class="shop-product-card__old-price">{{ $product->formattedCompareAtPrice() }}</del>
+                <span class="shop-product-card__price">{{ $product->formattedEffectivePrice() }}</span>
+                @if ($product->formattedWasPrice())
+                    <del class="shop-product-card__old-price">{{ $product->formattedWasPrice() }}</del>
                 @endif
-                <span class="shop-product-card__rating">{{ $product->vendor->name }}</span>
+                @if ($product->reviewsCount() > 0)
+                    <span class="shop-product-card__rating">★ {{ number_format($product->averageRating(), 1) }} ({{ $product->reviewsCount() }})</span>
+                @else
+                    <span class="shop-product-card__rating">{{ $product->vendor->name }}</span>
+                @endif
             </div>
             <livewire:storefront.add-to-cart :product="$product" :compact="true" :key="'add-to-cart-'.$product->public_id" />
         </div>

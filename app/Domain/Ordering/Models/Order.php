@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'currency',
     'subtotal_minor',
     'shipping_minor',
+    'discount_minor',
+    'coupon_code',
     'total_minor',
     'recipient_name',
     'phone',
@@ -63,6 +65,7 @@ class Order extends Model
             'payment_method' => PaymentMethod::class,
             'subtotal_minor' => 'integer',
             'shipping_minor' => 'integer',
+            'discount_minor' => 'integer',
             'total_minor' => 'integer',
             'confirmed_at' => 'datetime',
             'shipped_at' => 'datetime',
@@ -109,6 +112,16 @@ class Order extends Model
     public function total(): Money
     {
         return Money::ofMinor($this->total_minor, $this->currency);
+    }
+
+    public function discount(): Money
+    {
+        return Money::ofMinor((int) $this->discount_minor, $this->currency);
+    }
+
+    public function formattedDiscount(): string
+    {
+        return MoneyFormatter::format($this->discount());
     }
 
     public function formattedSubtotal(): string

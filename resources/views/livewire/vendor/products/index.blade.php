@@ -56,9 +56,9 @@
                             · {{ $product->stock_quantity }} in stock
                         </p>
                         <p class="mt-1 text-sm font-semibold text-slate-900">
-                            {{ $product->formattedPrice() }}
-                            @if ($product->formattedCompareAtPrice())
-                                <del class="ml-1 font-normal text-slate-400">{{ $product->formattedCompareAtPrice() }}</del>
+                            {{ $product->formattedEffectivePrice() }}
+                            @if ($product->formattedWasPrice())
+                                <del class="ml-1 font-normal text-slate-400">{{ $product->formattedWasPrice() }}</del>
                             @endif
                         </p>
                     </div>

@@ -57,13 +57,35 @@
         <section id="flash-deals" class="shop-flash-deals" aria-labelledby="flash-deals-title">
             <div class="shop-flash-deals__header">
                 <h2 id="flash-deals-title">Flash deals <span aria-hidden="true">⚡</span></h2>
+                @if ($flashDeals->isNotEmpty() && $flashDealsEndAt)
+                    <span class="shop-flash-deals__timer" role="timer" aria-label="Time left in the soonest flash deal"
+                        x-data="{
+                            endsAt: {{ $flashDealsEndAt->getTimestamp() * 1000 }},
+                            remaining: '',
+                            tick() {
+                                const diff = Math.max(0, this.endsAt - Date.now());
+                                const hours = Math.floor(diff / 3600000);
+                                const minutes = Math.floor((diff % 3600000) / 60000);
+                                const seconds = Math.floor((diff % 60000) / 1000);
+                                this.remaining = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+                            }
+                        }"
+                        x-init="tick(); setInterval(() => tick(), 1000)">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        Ends in <strong x-text="remaining"></strong>
+                    </span>
+                @endif
                 <a class="shop-section-heading__link" href="{{ route('products.index', ['deals' => 1]) }}">See all deals <span aria-hidden="true">→</span></a>
             </div>
-            <div class="shop-flash-deals__products">
-                @foreach ($flashDeals as $product)
-                    <x-storefront.product-card :product="$product" variant="deal" />
-                @endforeach
-            </div>
+            @if ($flashDeals->isNotEmpty())
+                <div class="shop-flash-deals__products">
+                    @foreach ($flashDeals as $product)
+                        <x-storefront.product-card :product="$product" variant="deal" />
+                    @endforeach
+                </div>
+            @else
+                <p style="color:#fff;opacity:.9;padding:8px 0 18px;">No flash deals are running right now. Check back soon — new time-boxed prices land here.</p>
+            @endif
             <div class="shop-flash-deals__dots" aria-hidden="true"><i class="is-active"></i><i></i><i></i></div>
         </section>
 
