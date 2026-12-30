@@ -9,7 +9,7 @@ products, new arrivals, featured products, and top vendors.
 
 - PHP 8.4 and Laravel 13
 - Livewire, Tailwind CSS 4, and Vite
-- MySQL
+- SQLite for local development, MySQL 8 / MariaDB 10.6+ in production
 - Laravel Horizon, Sanctum, and Scout
 - Spatie Media Library and Spatie Permission (with teams)
 
@@ -25,7 +25,10 @@ npm run build
 php artisan serve
 ```
 
-Configure the database connection in `.env` before running migrations.
+SQLite is the default in `.env.example`. To run on MySQL or MariaDB
+instead, follow [docs/database.md](docs/database.md), which covers
+server setup, a least-privilege database user, backups, and rolling
+back to SQLite.
 
 ## Development
 
